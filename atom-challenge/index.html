@@ -1,0 +1,782 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Atom Challenge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!--
+  Atom Challenge (2026-12-09). Four levels, 8 random challenges each (new atoms every game):
+    1 Name that element   counts or an atom model -> pick it on the periodic table, neutral atom or ion
+    2 Charge and mass     counts or an atom model -> total charge or mass number
+    3 Finish the symbol   fill the missing mass number or charge, or read neutrons / electrons off a symbol box
+    4 Build the atom      build a whole symbol box, set protons / neutrons / electrons, or build the atom model
+  2 points on the first try, 1 on the second, then the answer is shown (0). Stars = points / most points x 5, in half stars,
+  rounded down (4 stars = 80% or better). 4 stars on a level unlocks the next one.
+
+  Self-Check (Answer type "stars") talks to this page with postMessage:
+    this page -> parent  { simStarsReady: 1 }                                  when it loads
+                         { simStars: { game, levels: [best stars per level], names } }  after each level
+                         { simHeight: px }                                     when its height changes
+    parent -> this page  { simStars: { best: [...], own: true, unlockAll, compact, note } }
+      own = the sheet is the record (use its stars, never this device's), unlockAll = the teacher's own page,
+      compact = hide the title strip (the question already says what it is), note = a line shown at the top.
+    The class website's { simTheme: "light"|"dark" } switches light/dark, and ?theme=light|dark picks it on load.
+-->
+<style>
+:root{
+  --bg:#eef2f7; --card:#ffffff; --ink:#17202c; --muted:#566377; --line:#d4dce8; --chip:#e8eef6;
+  --accent:#2457c5; --accent-ink:#ffffff; --accent-soft:#dfe8fb;
+  --proton:#e0533c; --neutron:#7d8796; --electron:#2f7de1; --ring:#7f9bd1;
+  --gold:#f5b301; --star-off:#cfd6e0;
+  --good:#1f8a4c; --good-bg:#dcf3e5; --bad:#c0392b; --bad-bg:#fbe1de; --warn:#9a5b00; --warn-bg:#fff0cf;
+  --hl:#ffe66b; --hl-ink:#2b2200;
+  --l1:#e3edff; --l2:#e1f5e8; --l3:#fff0d6; --l4:#fde4ea;
+  --font:"Poppins",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10151d; --card:#19212c; --ink:#eef3fa; --muted:#a3b0c2; --line:#2c3746; --chip:#222c39;
+  --accent:#7aa2ff; --accent-ink:#0b1430; --accent-soft:#1e2c4d;
+  --proton:#ff7a63; --neutron:#a5afbd; --electron:#5ea2ff; --ring:#5c78b0;
+  --gold:#ffc83d; --star-off:#3a4556;
+  --good:#5fd38f; --good-bg:#16352a; --bad:#ff8a7c; --bad-bg:#3d1f1c; --warn:#ffc35c; --warn-bg:#3a2c10;
+  --hl:#f5d443; --hl-ink:#231c00;
+  --l1:#1b2a47; --l2:#183326; --l3:#3a2e14; --l4:#3d1f2a; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#10151d; --card:#19212c; --ink:#eef3fa; --muted:#a3b0c2; --line:#2c3746; --chip:#222c39;
+  --accent:#7aa2ff; --accent-ink:#0b1430; --accent-soft:#1e2c4d;
+  --proton:#ff7a63; --neutron:#a5afbd; --electron:#5ea2ff; --ring:#5c78b0;
+  --gold:#ffc83d; --star-off:#3a4556;
+  --good:#5fd38f; --good-bg:#16352a; --bad:#ff8a7c; --bad-bg:#3d1f1c; --warn:#ffc35c; --warn-bg:#3a2c10;
+  --hl:#f5d443; --hl-ink:#231c00;
+  --l1:#1b2a47; --l2:#183326; --l3:#3a2e14; --l4:#3d1f2a; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-weight:700;font-size:16px;line-height:1.45}
+.wrap{max-width:min(1500px,100%);margin:0 auto;padding:10px 12px 24px;display:flex;flex-direction:column;gap:10px}
+header{display:flex;align-items:center;gap:10px}
+header .grow{flex:1;min-width:0}
+header h1{margin:0;font-size:clamp(20px,2.6vw,32px);font-weight:800;line-height:1.15}
+header .series{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:800}
+.iconbtn{flex:none;width:42px;height:42px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.iconbtn svg{width:22px;height:22px}
+button{font:inherit}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+mark{background:var(--hl);color:var(--hl-ink);padding:0 .25em;border-radius:4px;font-weight:800}
+.bigidea{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-size:15px;display:flex;gap:10px;align-items:flex-start}
+.bigidea .tag{flex:none;font-size:11px;letter-spacing:.12em;text-transform:uppercase;background:var(--ink);color:var(--bg);border-radius:6px;padding:3px 7px;margin-top:2px}
+.pill{font-size:13px;font-weight:700;background:var(--accent-soft);color:var(--ink);border-radius:999px;padding:5px 12px}
+.note{font-size:14px;background:var(--accent-soft);border-radius:10px;padding:6px 12px}
+body.compact header,body.compact .bigidea{display:none}
+body.compact .game{min-height:0}
+
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px}
+.game{padding:14px;min-height:420px}
+h2{margin:0;font-weight:800}
+.btn{font-weight:800;font-size:16px;letter-spacing:.04em;text-transform:uppercase;border:0;border-radius:10px;padding:10px 22px;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.soft{background:var(--chip);color:var(--ink)}
+.btn.go{background:var(--good);color:#fff}
+.ghostbtn{font-weight:700;font-size:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:5px 12px;cursor:pointer}
+
+/* Level menu */
+.menuhead{text-align:center;margin:4px 0 14px}
+.menuhead h2{font-size:clamp(24px,3vw,34px)}
+.menuhead p{margin:4px 0 0;color:var(--muted);font-weight:600}
+.levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:760px){.levels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lvl{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 10px 12px;border:2px solid var(--line);border-radius:16px;cursor:pointer;color:var(--ink);text-align:center;transition:transform .12s, box-shadow .12s}
+.lvl:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 6px 16px rgba(0,0,0,.12)}
+.lvl[data-l="0"]{background:var(--l1)} .lvl[data-l="1"]{background:var(--l2)} .lvl[data-l="2"]{background:var(--l3)} .lvl[data-l="3"]{background:var(--l4)}
+.lvl svg.icon{width:min(120px,80%);height:auto;aspect-ratio:3/2}
+.lvl .num{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.lvl .name{font-size:clamp(15px,1.6vw,19px);font-weight:800;line-height:1.2}
+.lvl .starbox{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 10px;margin-top:4px}
+.lvl:disabled{cursor:not-allowed}
+.lvl:disabled > :not(.lock){opacity:.35}
+.lvl .lock{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:700;padding:10px;color:var(--ink)}
+.lvl .lock svg{width:38px;height:38px}
+.lvl .lock span{background:var(--card);border-radius:8px;padding:3px 8px;line-height:1.25}
+
+/* Stars: a gray row with a gold copy on top, cut to the share earned */
+.stars{position:relative;display:inline-block;line-height:0}
+.stars .row{display:flex;gap:2px}
+.stars svg{width:var(--sz,22px);height:var(--sz,22px)}
+.stars .off svg{fill:var(--star-off)}
+.stars .on{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap}
+.stars .on svg{fill:var(--gold);stroke:#a87400;stroke-width:.8;flex:none}
+
+/* Playing */
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:8px 12px;font-size:15px}
+.bar .lvname{font-weight:800}
+.bar .sp{flex:1}
+.bar .ghostbtn{border-color:transparent}
+.prompt{font-size:clamp(18px,2.2vw,26px);text-align:center;margin:14px 0 10px;text-wrap:balance}
+.board{display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,2fr);gap:16px;align-items:center}
+.board.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:700px){.board,.board.even{grid-template-columns:minmax(0,1fr)}}
+.given,.answer{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}
+.counts{display:flex;flex-direction:column;gap:10px;font-size:clamp(20px,2.4vw,28px)}
+.counts div{display:flex;align-items:center;gap:10px}
+.dot{display:inline-block;width:.75em;height:.75em;border-radius:50%;flex:none}
+.dot.p{background:var(--proton)} .dot.n{background:var(--neutron)} .dot.e{background:var(--electron)}
+.model{width:min(300px,100%);height:auto}
+.legend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:14px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:5px}
+
+/* Periodic table */
+.ptable{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:2px;width:100%;max-width:720px}
+.ptable button{aspect-ratio:1;min-width:0;padding:0;border:1px solid var(--line);background:var(--chip);color:var(--ink);font-size:clamp(9px,1.25vw,15px);font-weight:700;border-radius:4px;cursor:pointer;line-height:1}
+.ptable button:hover:not(:disabled){background:var(--accent-soft);border-color:var(--accent)}
+.ptable button.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.ptable button.ans{background:var(--good);color:#fff;border-color:var(--good)}
+.ptable button:disabled{cursor:default}
+.picked{font-size:15px;color:var(--muted);min-height:1.4em}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:var(--card);color:var(--ink);padding:8px 18px;font-size:16px;font-weight:700;cursor:pointer}
+.seg button + button{border-left:2px solid var(--line)}
+.seg button.sel{background:var(--accent);color:var(--accent-ink)}
+.seg button.ans{background:var(--good);color:#fff}
+
+/* Number spinners */
+.spin{display:inline-flex;align-items:center;gap:4px}
+.spin input{width:3.2em;font:inherit;font-size:22px;font-weight:800;text-align:center;border:2px solid var(--line);border-radius:8px;padding:4px 2px;background:var(--card);color:var(--ink)}
+.spin button{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:var(--chip);color:var(--ink);font-size:20px;font-weight:800;cursor:pointer;line-height:1;padding:0}
+.spin button:disabled{opacity:.4;cursor:default}
+.spin.ans input{border-color:var(--good);background:var(--good-bg)}
+.ask{display:flex;align-items:center;gap:12px;font-size:clamp(18px,2vw,24px);flex-wrap:wrap;justify-content:center}
+.asklist{display:flex;flex-direction:column;gap:12px;align-items:flex-end}
+.asklist label{display:flex;align-items:center;gap:10px;font-size:20px}
+
+/* Symbol box */
+.symwrap{display:flex;flex-direction:column;align-items:center;gap:6px}
+.sym{position:relative;width:260px;height:240px;border:3px solid var(--ink);border-radius:6px;background:var(--card)}
+.sym .tl,.sym .tr,.sym .bl{position:absolute;font-size:28px;font-weight:800;line-height:1.1}
+.sym .tl{left:8px;top:8px}
+.sym .tr{right:8px;top:8px}
+.sym .bl{left:10px;bottom:8px;color:var(--proton)}
+.sym .c{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:84px;font-weight:700;line-height:1}
+.sym .spin input{font-size:20px;width:2.6em}
+.sym .spin button{width:26px;height:26px;font-size:16px}
+.sym .spin{flex-direction:column;gap:2px}
+.sym .tl .spin,.sym .tr .spin,.sym .bl .spin{flex-direction:row}
+.sym .bl .spin input{color:var(--proton)}
+.symname{font-size:22px;color:var(--proton);font-weight:800;min-height:1.4em}
+.symkey{font-size:12px;color:var(--muted);font-weight:600;text-align:center;line-height:1.35}
+
+/* Builder */
+.builder{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.builder label{display:flex;align-items:center;gap:8px;font-size:18px}
+
+/* Feedback */
+.fb{margin:14px auto 0;max-width:760px;border-radius:12px;padding:0 14px;font-size:16px;line-height:1.4}
+.fb:empty{display:none}
+.fb.ok{background:var(--good-bg);border:2px solid var(--good);padding:10px 14px}
+.fb.try{background:var(--warn-bg);border:2px solid var(--warn);padding:10px 14px}
+.fb.show{background:var(--bad-bg);border:2px solid var(--bad);padding:10px 14px}
+.fb b{display:block;font-size:19px;font-weight:800}
+.fb .why{font-weight:600}
+.actions{display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+
+/* Level done */
+.donecard{max-width:520px;margin:20px auto;text-align:center;padding:22px;border-radius:16px;background:var(--accent-soft);display:flex;flex-direction:column;gap:10px;align-items:center}
+.donecard h2{font-size:30px}
+.donecard p{margin:0;font-size:17px}
+.donecard .msg{font-weight:600}
+
+/* Help */
+details.help{padding:0}
+details.help summary{list-style:none;cursor:pointer;padding:12px 16px;font-size:15px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;display:flex;align-items:center;gap:8px}
+details.help summary::-webkit-details-marker{display:none}
+details.help summary::before{content:"";width:9px;height:9px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+details.help[open] summary::before{transform:rotate(45deg)}
+details.help .body{padding:0 18px 14px;font-size:16px;font-weight:500}
+details.help li{margin:4px 0}
+details.help strong{font-weight:800}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script>
+/* light/dark before the page paints: ?theme=light|dark (the class website), then this viewer's own choice, then the device */
+(function(){var t=null; try{t=new URLSearchParams(location.search).get('theme');}catch(e){}
+  if(t!=='light'&&t!=='dark'){try{t=localStorage.getItem('atom-challenge-theme');}catch(e){}}
+  if(t==='light'||t==='dark') document.documentElement.setAttribute('data-theme',t);})();
+</script>
+</head><body><div class="wrap">
+  <header>
+    <div class="grow">
+      <span class="series">Motion Lab · Atoms</span>
+      <h1>Atom Challenge</h1>
+    </div>
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="Switch light or dark mode"></button>
+  </header>
+
+  <div class="bigidea"><span class="tag">Big idea</span>
+    <div>Every atom is made of <mark>protons</mark>, <mark>neutrons</mark> and <mark>electrons</mark>. The number of protons decides which element it is.</div>
+  </div>
+  <div class="note" id="note" hidden></div>
+
+  <main class="game card" id="game">
+    <section id="menu">
+      <div class="menuhead">
+        <h2>Choose your level</h2>
+        <p>Earn <b>4 stars</b> on a level to unlock the next one. Every game has new atoms.</p>
+      </div>
+      <div class="levels" id="levels"></div>
+    </section>
+
+    <section id="play" hidden>
+      <div class="bar">
+        <span class="lvname" id="barLevel"></span>
+        <span id="barCount"></span>
+        <span id="barScore"></span>
+        <span class="sp"></span>
+        <button class="ghostbtn" id="quit" type="button">Back to levels</button>
+      </div>
+      <h2 class="prompt" id="prompt"></h2>
+      <div class="board" id="board"><div class="given" id="given"></div><div class="answer" id="answer"></div></div>
+      <div class="fb" id="fb" role="status" aria-live="polite"></div>
+      <div class="actions">
+        <button class="btn" id="check" type="button">Check</button>
+        <button class="btn go" id="next" type="button" hidden>Next</button>
+      </div>
+    </section>
+
+    <section id="done" hidden>
+      <div class="donecard">
+        <h2 id="doneTitle"></h2>
+        <div id="doneStars"></div>
+        <p id="doneScore"></p>
+        <p class="msg" id="doneMsg"></p>
+        <div class="actions">
+          <button class="btn go" id="nextLevel" type="button">Next level</button>
+          <button class="btn" id="again" type="button">Play again</button>
+          <button class="btn soft" id="toMenu" type="button">Back to levels</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <details class="card help" id="howTo" open>
+    <summary>How to use this simulation</summary>
+    <div class="body"><ol>
+      <li>Pick a <strong>level</strong>. Start with Level 1. The other levels open when you earn <strong>4 stars</strong> on the level before them.</li>
+      <li>Read the question at the top. Look at the atom on the left: its <strong>numbers</strong>, its <strong>model</strong>, or its <strong>symbol box</strong>.</li>
+      <li>Answer on the right. Click an element on the table, or use the <strong>+</strong> and <strong>−</strong> buttons (you can also type a number).</li>
+      <li>Press <strong>Check</strong>. Right the first time = <strong>2 points</strong>. Right the second time = <strong>1 point</strong>. Wrong twice and the answer is shown.</li>
+      <li>Each level has <strong>8 questions</strong>. Your points turn into stars at the end (up to 5).</li>
+      <li>Want more stars? Press <strong>Play again</strong>. You get new atoms every time, and only your best score counts.</li>
+    </ol></div>
+  </details>
+  <details class="card help">
+    <summary>Atom words</summary>
+    <div class="body"><ul>
+      <li><strong>Proton</strong>: a particle in the center (nucleus) with a <strong>+1</strong> charge. The number of protons is the <strong>atomic number</strong>. It decides the element.</li>
+      <li><strong>Neutron</strong>: a particle in the nucleus with <strong>no charge</strong>. Atoms of the same element can have different numbers of neutrons. These are called <strong>isotopes</strong>.</li>
+      <li><strong>Electron</strong>: a tiny particle that moves around the nucleus. It has a <strong>−1</strong> charge.</li>
+      <li><strong>Mass number</strong>: protons + neutrons. Electrons are so light that they don't count.</li>
+      <li><strong>Charge</strong>: protons − electrons. A <strong>neutral atom</strong> has the same number of protons and electrons, so its charge is 0. An <strong>ion</strong> has gained or lost electrons, so its charge is not 0.</li>
+      <li><strong>Symbol box</strong>: the mass number is at the top left, the charge at the top right, and the atomic number at the bottom left.</li>
+    </ul></div>
+  </details>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- Theme ---------- */
+const root=document.documentElement, themeBtn=document.getElementById('themeBtn');
+const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>';
+const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+function isDark(){const t=root.getAttribute('data-theme'); if(t) return t==='dark'; return matchMedia('(prefers-color-scheme: dark)').matches;}
+function showThemeIcon(){themeBtn.innerHTML=isDark()?SUN:MOON; themeBtn.setAttribute('aria-label',isDark()?'Switch to light mode':'Switch to dark mode');}
+themeBtn.addEventListener('click',()=>{const t=isDark()?'light':'dark'; root.setAttribute('data-theme',t); try{localStorage.setItem('atom-challenge-theme',t);}catch(e){} showThemeIcon();});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',showThemeIcon);
+showThemeIcon();
+
+/* ---------- Elements ---------- */
+const SYM="H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og".split(" ");
+const NAMES="Hydrogen Helium Lithium Beryllium Boron Carbon Nitrogen Oxygen Fluorine Neon Sodium Magnesium Aluminum Silicon Phosphorus Sulfur Chlorine Argon Potassium Calcium Scandium Titanium Vanadium Chromium Manganese Iron Cobalt Nickel Copper Zinc Gallium Germanium Arsenic Selenium Bromine Krypton".split(" ");
+const sym=Z=>SYM[Z-1]||"", nameOf=Z=>NAMES[Z-1]||"";
+/* neutron counts of each element's stable isotopes (the ones found in nature), so every atom is a real one */
+const NEUTRONS={1:[0,1],2:[1,2],3:[3,4],4:[5],5:[5,6],6:[6,7],7:[7,8],8:[8,9,10],9:[10],10:[10,11,12],11:[12],12:[12,13,14],13:[14],14:[14,15,16],15:[16],16:[16,17,18],17:[18,20],18:[18,20,22],19:[20,22],20:[20,22,24]};
+/* the ions each element usually forms */
+const ION={1:[1,-1],3:[1],4:[2],5:[3],7:[-3],8:[-2],9:[-1],11:[1],12:[2],13:[3],15:[-3],16:[-2],17:[-1],19:[1],20:[2]};
+/* a cell's place on the table: [row, column]; the 28 elements of the bottom two rows (58-71, 90-103) are left out, as on most school tables */
+function tablePos(Z){
+  if(Z===1) return [1,1]; if(Z===2) return [1,18];
+  if(Z<=4) return [2,Z-2]; if(Z<=10) return [2,Z+8];
+  if(Z<=12) return [3,Z-10]; if(Z<=18) return [3,Z];
+  if(Z<=36) return [4,Z-18]; if(Z<=54) return [5,Z-36];
+  if(Z<=57) return [6,Z-54]; if(Z<=71) return null; if(Z<=86) return [6,Z-68];
+  if(Z<=89) return [7,Z-86]; if(Z<=103) return null; return [7,Z-100];
+}
+
+/* ---------- Small helpers ---------- */
+const $=id=>document.getElementById(id);
+function el(tag,cls,text){const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e;}
+const rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1); [a[i],a[j]]=[a[j],a[i]];} return a;}
+const MINUS="−";
+const signed=v=>v>0?"+"+v:v<0?MINUS+(-v):"0";          /* +2, −3, 0 */
+const boxCharge=v=>v===0?"0":Math.abs(v)+(v>0?"+":MINUS);  /* 2+, 3−, 0 (how a symbol box writes it) */
+const paren=v=>v<0?"("+signed(v)+")":String(v);
+
+/* ---------- Atoms ---------- */
+let used={};
+function pickZ(maxZ){
+  let pool=[]; for(let z=1;z<=maxZ;z++) if(!used[z]) pool.push(z);
+  if(!pool.length){used={}; for(let z=1;z<=maxZ;z++) pool.push(z);}
+  const z=pick(pool); used[z]=1; return z;
+}
+/* an atom of element Z: a real isotope, neutral about half the time, otherwise an ion (usually its common one) */
+function makeAtom(Z,maxE){
+  maxE=maxE||99;
+  for(let t=0;t<60;t++){
+    const n=pick(NEUTRONS[Z]); let c=0;
+    if(Math.random()<0.5){ c=(ION[Z]&&Math.random()<0.75)?pick(ION[Z]):pick([-2,-1,1,2]); }
+    const e=Z-c;
+    if(e>maxE||e<0||(e===0&&Z>1)) continue;
+    return {Z,n,e,c,A:Z+n};
+  }
+  const n=NEUTRONS[Z][0]; return {Z,n,e:Z,c:0,A:Z+n};
+}
+
+/* ---------- Pieces of the screen ---------- */
+function countsView(a){
+  const d=el('div','counts');
+  [['p','Protons',a.Z],['n','Neutrons',a.n],['e','Electrons',a.e]].forEach(([k,lab,v])=>{
+    const r=el('div'); r.appendChild(el('span','dot '+k)); r.appendChild(el('span',null,lab+': ')); r.appendChild(el('b',null,String(v))); d.appendChild(r);
+  });
+  return d;
+}
+/* An atom model (SVG): protons and neutrons packed in the nucleus, electrons on two rings (2 fit on the inner one, 8 on the outer one). */
+const NS="http://www.w3.org/2000/svg";
+function svgEl(tag,attrs){const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); return e;}
+let gradN=0;
+function modelView(){
+  const id='g'+(++gradN);
+  const s=svgEl('svg',{viewBox:'0 0 300 300',class:'model',role:'img'});
+  const defs=svgEl('defs',{});
+  [['p','--proton'],['n','--neutron'],['e','--electron']].forEach(([k,v])=>{
+    const g=svgEl('radialGradient',{id:id+k,cx:'35%',cy:'35%',r:'70%'});
+    g.appendChild(svgEl('stop',{offset:'0%','stop-color':'#ffffff','stop-opacity':'.85'}));
+    g.appendChild(svgEl('stop',{offset:'45%',style:'stop-color:var('+v+')'}));
+    g.appendChild(svgEl('stop',{offset:'100%',style:'stop-color:var('+v+')','stop-opacity':'1'}));
+    defs.appendChild(g);
+  });
+  s.appendChild(defs);
+  s.appendChild(svgEl('circle',{cx:150,cy:150,r:72,fill:'none',style:'stroke:var(--ring)','stroke-width':2.5,'stroke-dasharray':'6 6'}));
+  s.appendChild(svgEl('circle',{cx:150,cy:150,r:128,fill:'none',style:'stroke:var(--ring)','stroke-width':2.5,'stroke-dasharray':'6 6'}));
+  const layer=svgEl('g',{}); s.appendChild(layer);
+  function draw(p,n,e){
+    while(layer.firstChild) layer.removeChild(layer.firstChild);
+    const list=[]; let i=0,j=0;   /* protons and neutrons, mixed */
+    while(i<p||j<n){ if(i<p&&(j>=n||(i+j)%2===0)){list.push('p');i++;} else {list.push('n');j++;} }
+    const pr=list.length>14?10:12;   /* spaced so the balls just touch: easy to count */
+    list.forEach((k,m)=>{
+      const r=m===0?0:pr*1.12*Math.sqrt(m), a=m*2.39996;   /* golden angle: an even, round clump */
+      layer.appendChild(svgEl('circle',{cx:150+r*Math.cos(a),cy:150+r*Math.sin(a),r:pr,fill:'url(#'+id+k+')',style:'stroke:rgba(0,0,0,.35)','stroke-width':1}));
+    });
+    for(let k=0;k<e;k++){
+      const inner=k<2, cnt=inner?Math.min(e,2):Math.min(e-2,8), idx=inner?k:k-2, R=inner?72:128;
+      if(!inner&&idx>=8) break;
+      const ang=-Math.PI/2+(inner?Math.PI/2:Math.PI/8)+idx*2*Math.PI/cnt;
+      layer.appendChild(svgEl('circle',{cx:150+R*Math.cos(ang),cy:150+R*Math.sin(ang),r:9,fill:'url(#'+id+'e)',style:'stroke:rgba(0,0,0,.35)','stroke-width':1}));
+    }
+    s.setAttribute('aria-label','Atom model');
+  }
+  return {el:s,draw};
+}
+function legend(){
+  const d=el('div','legend');
+  [['p','Proton'],['n','Neutron'],['e','Electron']].forEach(([k,t])=>{const s=el('span'); s.appendChild(el('span','dot '+k)); s.appendChild(document.createTextNode(t)); d.appendChild(s);});
+  return d;
+}
+function modelOf(a){
+  const w=el('div','given'); const m=modelView(); m.draw(a.Z,a.n,a.e); w.appendChild(m.el); w.appendChild(legend()); return w;
+}
+
+/* A number with − and + buttons. Typing works too: 3, -3, −3, 3-, +2 and 2+ all read. */
+function spinner(o){
+  const min=o.min, max=o.max; let v=o.val||0;
+  const fmt=o.fmt||(x=>String(x));
+  const w=el('span','spin'), minus=el('button',null,MINUS), inp=el('input'), plus=el('button',null,'+');
+  minus.type=plus.type='button'; inp.type='text'; inp.autocomplete='off'; inp.spellcheck=false;
+  minus.setAttribute('aria-label','Less'); plus.setAttribute('aria-label','More'); inp.setAttribute('aria-label',o.label||'Number');
+  w.append(minus,inp,plus);
+  function show(){inp.value=fmt(v); minus.disabled=locked||v<=min; plus.disabled=locked||v>=max;}
+  function setV(x,quiet){v=Math.max(min,Math.min(max,x)); if(!quiet) show(); if(o.onChange) o.onChange(v);}
+  function parse(s){
+    s=String(s).trim().replace(new RegExp('['+String.fromCharCode(0x2212,0x2013,0x2014)+']','g'),'-');
+    const m=/^([+-]?)\s*(\d{1,3})\s*([+-]?)$/.exec(s); if(!m) return null;
+    let x=Number(m[2]); if(m[1]==='-'||m[3]==='-') x=-x; return x;
+  }
+  let locked=false;
+  minus.addEventListener('click',()=>setV(v-1)); plus.addEventListener('click',()=>setV(v+1));
+  inp.addEventListener('input',()=>{const x=parse(inp.value); if(x!=null) setV(x,true);});
+  inp.addEventListener('blur',show);
+  inp.addEventListener('keydown',e=>{
+    if(e.key==='ArrowUp'){e.preventDefault(); setV(v+1);} else if(e.key==='ArrowDown'){e.preventDefault(); setV(v-1);}
+    else if(e.key==='Enter'){e.preventDefault(); show(); enterPressed();}
+  });
+  show();
+  return {el:w,get:()=>v,set:x=>{v=x;show();},lock:()=>{locked=true; inp.disabled=true; show();},mark:()=>w.classList.add('ans')};
+}
+
+/* The periodic table to click */
+function ptable(onPick){
+  const g=el('div','ptable'); let picked=null, locked=false; const cells={};
+  for(let Z=1;Z<=118;Z++){
+    const pos=tablePos(Z); if(!pos) continue;
+    const b=el('button',null,sym(Z)); b.type='button'; b.style.gridRow=pos[0]; b.style.gridColumn=pos[1];
+    b.setAttribute('aria-label',(nameOf(Z)||sym(Z))+', atomic number '+Z);
+    b.addEventListener('click',()=>{if(locked) return; set(Z); onPick(Z);});
+    cells[Z]=b; g.appendChild(b);
+  }
+  const lab=el('div','picked');
+  function set(Z){ if(picked&&cells[picked]) cells[picked].classList.remove('sel'); picked=Z; if(cells[Z]) cells[Z].classList.add('sel');
+    lab.textContent=Z?'You picked: '+sym(Z)+(nameOf(Z)?' ('+nameOf(Z).toLowerCase()+')':''):''; }
+  const w=el('div'); w.style.cssText='display:flex;flex-direction:column;align-items:center;gap:6px;width:100%'; w.append(g,lab);
+  return {el:w,get:()=>picked,set,lock:()=>{locked=true; Object.values(cells).forEach(b=>b.disabled=true);},mark:Z=>{cells[Z].classList.remove('sel'); cells[Z].classList.add('ans');}};
+}
+function segmented(opts,onPick){
+  const w=el('div','seg'); let val=null, locked=false; const bs={};
+  opts.forEach(t=>{const b=el('button',null,t); b.type='button'; b.setAttribute('aria-pressed','false');
+    b.addEventListener('click',()=>{if(locked) return; set(t); onPick(t);}); bs[t]=b; w.appendChild(b);});
+  function set(t){val=t; opts.forEach(o=>{bs[o].classList.toggle('sel',o===t); bs[o].setAttribute('aria-pressed',String(o===t));});}
+  return {el:w,get:()=>val,set,lock:()=>{locked=true; opts.forEach(o=>bs[o].disabled=true);},mark:t=>{bs[t].classList.remove('sel'); bs[t].classList.add('ans');}};
+}
+/* A symbol box. Each corner is a number, a spinner, or blank. o.Z = the element (or a spinner for it, in Level 4). */
+function symbolBox(o){
+  const w=el('div','symwrap'), b=el('div','sym'), nm=el('div','symname');
+  const tl=el('div','tl'), tr=el('div','tr'), bl=el('div','bl'), c=el('div','c');
+  b.append(tl,tr,c,bl); w.append(b,nm);
+  function put(slot,x){ slot.textContent=''; if(x==null) return; if(typeof x==='object') slot.appendChild(x.el); else slot.textContent=x; }
+  put(tl,o.mass); put(tr,o.charge); put(bl,o.z);
+  function setZ(Z){ c.textContent=Z>0?sym(Z):''; nm.textContent=Z>0?(nameOf(Z)||''):''; }
+  setZ(o.Z||0);
+  if(o.key){ const k=el('div','symkey','top left: mass number · top right: charge · bottom left: atomic number'); w.appendChild(k); }
+  return {el:w,setZ};
+}
+
+/* ---------- Challenges ----------
+   Each one: prompt, build(given, answer, changed), ready(), check() -> true or a hint, reveal(), why (the explanation). */
+function chElement(model){
+  const a=makeAtom(pickZ(model?10:20),model?10:99); let tbl,seg;
+  return {
+    prompt:'Which element is this? Is it a neutral atom or an ion?',
+    build(g,ans,changed){
+      g.appendChild(model?modelOf(a):countsView(a));
+      tbl=ptable(changed); seg=segmented(['Neutral atom','Ion'],changed);
+      ans.append(tbl.el,seg.el);
+    },
+    ready:()=>tbl.get()!=null&&seg.get()!=null,
+    check(){
+      const zOk=tbl.get()===a.Z, iOk=(seg.get()==='Ion')===(a.c!==0);
+      if(zOk&&iOk) return true;
+      if(zOk) return 'The element is right. Now compare the protons and the electrons. The same number means a neutral atom. Different numbers mean an ion.';
+      if(iOk) return 'Neutral atom or ion is right. To find the element, '+(model?'count the protons (the '+'red balls). ':'look at the protons. ')+'An element’s atomic number on the table is its number of protons.';
+      return 'Count the protons to find the element: its atomic number on the table is its number of protons. Then compare protons and electrons to decide neutral atom or ion.';
+    },
+    reveal(){ tbl.set(a.Z); tbl.mark(a.Z); const t=a.c!==0?'Ion':'Neutral atom'; seg.set(t); seg.mark(t); },
+    lock(){ tbl.lock(); seg.lock(); },
+    why:a.Z+(a.Z===1?' proton':' protons')+' makes it '+nameOf(a.Z).toLowerCase()+' ('+sym(a.Z)+'), atomic number '+a.Z+'. It has '+a.e+(a.e===1?' electron':' electrons')+', so '+
+        (a.c===0?'the + and − charges balance: it is a neutral atom.':'the charges don’t balance: it is an ion with a charge of '+signed(a.c)+'.')
+  };
+}
+function chValue(kind,model){
+  const a=makeAtom(pickZ(model?10:20),model?10:99); let sp;
+  const charge=kind==='charge', right=charge?a.c:a.A;
+  return {
+    prompt:charge?'What is the total charge of this atom?':'What is the mass number of this atom?',
+    build(g,ans,changed){
+      g.appendChild(model?modelOf(a):countsView(a));
+      sp=charge?spinner({min:-10,max:10,fmt:signed,label:'Total charge',onChange:changed}):spinner({min:0,max:60,label:'Mass number',onChange:changed});
+      const row=el('div','ask'); row.append(el('span',null,charge?'Total charge:':'Mass number:'),sp.el); ans.appendChild(row);
+    },
+    ready:()=>true,
+    check:()=>sp.get()===right?true:(charge?'Charge = protons − electrons. Each proton is +1, each electron is −1, and neutrons have no charge.':'Mass number = protons + neutrons. Electrons are so light that they don’t count.'),
+    reveal(){ sp.set(right); sp.mark(); },
+    lock(){ sp.lock(); },
+    why:charge?'Charge = protons − electrons = '+a.Z+' − '+a.e+' = '+signed(a.c)+'.':'Mass number = protons + neutrons = '+a.Z+' + '+a.n+' = '+a.A+'.'
+  };
+}
+function chMissing(kind){   /* Level 3: the numbers on the left, one corner of the symbol box to fill */
+  const a=makeAtom(pickZ(20)); let sp;
+  const mass=kind==='mass', right=mass?a.A:a.c;
+  return {
+    prompt:mass?'Fill in the missing mass number.':'Fill in the missing charge.',
+    even:true,
+    build(g,ans,changed){
+      g.appendChild(countsView(a));
+      sp=mass?spinner({min:0,max:60,label:'Mass number',onChange:changed}):spinner({min:-10,max:10,fmt:boxCharge,label:'Charge',onChange:changed});
+      ans.appendChild(symbolBox({Z:a.Z,z:a.Z,mass:mass?sp:a.A,charge:mass?boxCharge(a.c):sp,key:true}).el);
+    },
+    ready:()=>true,
+    check:()=>sp.get()===right?true:(mass?'The mass number counts the particles in the nucleus: protons + neutrons.':'The charge is protons − electrons. More electrons than protons makes it negative.'),
+    reveal(){ sp.set(right); sp.mark(); },
+    lock(){ sp.lock(); },
+    why:mass?'Mass number = protons + neutrons = '+a.Z+' + '+a.n+' = '+a.A+'.':'Charge = protons − electrons = '+a.Z+' − '+a.e+' = '+signed(a.c)+', written '+boxCharge(a.c)+' in the box.'
+  };
+}
+function chFromSymbol(kind){   /* Level 3: read a count off a whole symbol box */
+  const a=makeAtom(pickZ(20)); let sp;
+  const neu=kind==='neutrons', right=neu?a.n:a.e;
+  return {
+    prompt:neu?'How many neutrons does this atom have?':'How many electrons does this atom have?',
+    even:true,
+    build(g,ans,changed){
+      g.appendChild(symbolBox({Z:a.Z,z:a.Z,mass:a.A,charge:boxCharge(a.c),key:true}).el);
+      sp=spinner({min:0,max:40,label:neu?'Neutrons':'Electrons',onChange:changed});
+      const row=el('div','ask'); row.append(el('span','dot '+(neu?'n':'e')),el('span',null,neu?'Neutrons:':'Electrons:'),sp.el); ans.appendChild(row);
+    },
+    ready:()=>true,
+    check:()=>sp.get()===right?true:(neu?'The bottom number (atomic number) is the protons. The top left number (mass number) is protons + neutrons.':'The bottom number is the protons. The charge (top right) tells you how the electrons compare: + means fewer electrons than protons, − means more.'),
+    reveal(){ sp.set(right); sp.mark(); },
+    lock(){ sp.lock(); },
+    why:neu?'Neutrons = mass number − protons = '+a.A+' − '+a.Z+' = '+a.n+'.':
+        (a.c===0?'The charge is 0, so electrons = protons = '+a.e+'.':'Electrons = protons − charge = '+a.Z+' − '+paren(a.c)+' = '+a.e+'.')
+  };
+}
+function chBuildSymbol(){   /* Level 4: the numbers on the left, the whole symbol box to build */
+  const a=makeAtom(pickZ(20)); let z,m,c,box;
+  return {
+    prompt:'Build the symbol box: set the atomic number, the mass number, and the charge.',
+    even:true,
+    build(g,ans,changed){
+      g.appendChild(countsView(a));
+      z=spinner({min:0,max:36,label:'Atomic number',onChange:v=>{box.setZ(v); changed();}});
+      m=spinner({min:0,max:60,label:'Mass number',onChange:changed});
+      c=spinner({min:-10,max:10,fmt:boxCharge,label:'Charge',onChange:changed});
+      box=symbolBox({Z:0,z:z,mass:m,charge:c,key:true}); ans.appendChild(box.el);
+    },
+    ready:()=>z.get()>0,
+    check(){
+      const bad=[]; if(z.get()!==a.Z) bad.push('atomic number'); if(m.get()!==a.A) bad.push('mass number'); if(c.get()!==a.c) bad.push('charge');
+      if(!bad.length) return true;
+      return 'Check your '+bad.join(' and ')+'. Atomic number = protons. Mass number = protons + neutrons. Charge = protons − electrons.';
+    },
+    reveal(){ z.set(a.Z); box.setZ(a.Z); m.set(a.A); c.set(a.c); [z,m,c].forEach(s=>s.mark()); },
+    lock(){ [z,m,c].forEach(s=>s.lock()); },
+    why:'Atomic number = '+a.Z+' protons ('+nameOf(a.Z).toLowerCase()+'). Mass number = '+a.Z+' + '+a.n+' = '+a.A+'. Charge = '+a.Z+' − '+a.e+' = '+signed(a.c)+'.'
+  };
+}
+function chSetCounts(){   /* Level 4: a symbol box on the left, all three counts to set */
+  const a=makeAtom(pickZ(20)); let p,n,e;
+  return {
+    prompt:'How many protons, neutrons, and electrons does this atom have?',
+    even:true,
+    build(g,ans,changed){
+      g.appendChild(symbolBox({Z:a.Z,z:a.Z,mass:a.A,charge:boxCharge(a.c),key:true}).el);
+      p=spinner({min:0,max:40,label:'Protons',onChange:changed}); n=spinner({min:0,max:40,label:'Neutrons',onChange:changed}); e=spinner({min:0,max:40,label:'Electrons',onChange:changed});
+      const l=el('div','asklist');
+      [['p','Protons',p],['n','Neutrons',n],['e','Electrons',e]].forEach(([k,t,s])=>{const r=el('label'); r.append(el('span','dot '+k),el('span',null,t+':'),s.el); l.appendChild(r);});
+      ans.appendChild(l);
+    },
+    ready:()=>true,
+    check(){
+      const bad=[]; if(p.get()!==a.Z) bad.push('protons'); if(n.get()!==a.n) bad.push('neutrons'); if(e.get()!==a.e) bad.push('electrons');
+      return bad.length?'Check your '+bad.join(' and ')+'. Bottom number = protons. Top left = protons + neutrons. Top right = protons − electrons.':true;
+    },
+    reveal(){ p.set(a.Z); n.set(a.n); e.set(a.e); [p,n,e].forEach(s=>s.mark()); },
+    lock(){ [p,n,e].forEach(s=>s.lock()); },
+    why:'Protons = atomic number = '+a.Z+'. Neutrons = '+a.A+' − '+a.Z+' = '+a.n+'. Electrons = '+(a.c===0?a.Z+' (charge 0)':a.Z+' − '+paren(a.c)+' = '+a.e)+'.'
+  };
+}
+function chBuildModel(){   /* Level 4: a symbol box, then build the atom model with + and − */
+  const a=makeAtom(pickZ(10),10); let p,n,e,mv;
+  return {
+    prompt:'Build this atom: add protons, neutrons, and electrons until the model matches the symbol box.',
+    even:true,
+    build(g,ans,changed){
+      g.appendChild(symbolBox({Z:a.Z,z:a.Z,mass:a.A,charge:boxCharge(a.c),key:true}).el);
+      mv=modelView(); const redraw=()=>{mv.draw(p.get(),n.get(),e.get()); changed();};
+      p=spinner({min:0,max:10,label:'Protons',onChange:redraw}); n=spinner({min:0,max:12,label:'Neutrons',onChange:redraw}); e=spinner({min:0,max:10,label:'Electrons',onChange:redraw});
+      const wrap=el('div'); wrap.style.cssText='display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center';
+      const l=el('div','builder');
+      [['p','Protons',p],['n','Neutrons',n],['e','Electrons',e]].forEach(([k,t,s])=>{const r=el('label'); r.append(el('span','dot '+k),el('span',null,t),s.el); l.appendChild(r);});
+      mv.draw(0,0,0); mv.el.style.width='min(240px,100%)';
+      wrap.append(mv.el,l); ans.appendChild(wrap);
+    },
+    ready:()=>p.get()+n.get()+e.get()>0,
+    check(){
+      const bad=[]; if(p.get()!==a.Z) bad.push('protons'); if(n.get()!==a.n) bad.push('neutrons'); if(e.get()!==a.e) bad.push('electrons');
+      return bad.length?'Check your '+bad.join(' and ')+'. Bottom number = protons. Top left = protons + neutrons. Top right = protons − electrons.':true;
+    },
+    reveal(){ p.set(a.Z); n.set(a.n); e.set(a.e); mv.draw(a.Z,a.n,a.e); [p,n,e].forEach(s=>s.mark()); },
+    lock(){ [p,n,e].forEach(s=>s.lock()); },
+    why:sym(a.Z)+' has '+a.Z+(a.Z===1?' proton':' protons')+', '+a.A+' − '+a.Z+' = '+a.n+(a.n===1?' neutron':' neutrons')+', and '+a.e+(a.e===1?' electron':' electrons')+(a.c===0?' (charge 0).':' (charge '+signed(a.c)+').')
+  };
+}
+
+/* ---------- Levels (8 challenges each, in a random order). Model challenges are made first: they need the small elements. ---------- */
+const PER_LEVEL=8, POINTS_FIRST=2, POINTS_SECOND=1, UNLOCK_AT=4;
+const LEVELS=[
+  {name:'Name that element',  make:()=>[chElement(true),chElement(true),chElement(true),chElement(true),chElement(false),chElement(false),chElement(false),chElement(false)]},
+  {name:'Charge and mass',    make:()=>[chValue('charge',true),chValue('charge',true),chValue('mass',true),chValue('mass',true),chValue('charge',false),chValue('charge',false),chValue('mass',false),chValue('mass',false)]},
+  {name:'Finish the symbol',  make:()=>[chMissing('mass'),chMissing('mass'),chMissing('mass'),chMissing('charge'),chMissing('charge'),chMissing('charge'),chFromSymbol('neutrons'),chFromSymbol('electrons')]},
+  {name:'Build the atom',     make:()=>[chBuildModel(),chBuildModel(),chBuildModel(),chBuildSymbol(),chBuildSymbol(),chBuildSymbol(),chSetCounts(),chSetCounts()]}
+];
+
+/* ---------- Stars ---------- */
+const STAR='<svg viewBox="0 0 24 24"><path d="M12 2.2l2.95 6.3 6.85.8-5.08 4.7 1.38 6.8L12 17.4l-6.1 3.4 1.38-6.8L2.2 9.3l6.85-.8z"/></svg>';
+function starsEl(v,size){
+  const w=el('span','stars'); w.style.setProperty('--sz',(size||22)+'px');
+  const off=el('span','row off'), on=el('span','row on');
+  off.innerHTML=on.innerHTML=STAR.repeat(5);
+  on.style.width=(v/5*100)+'%';
+  w.append(off,on); w.setAttribute('role','img'); w.setAttribute('aria-label',v+' of 5 stars');
+  return w;
+}
+const starsFor=(score,max)=>Math.floor(score/max*10)/2;   /* half stars, rounded down: 4 stars = 80% or better */
+
+/* ---------- Saved stars: this device, or the Self-Check sheet when it says it is the record ---------- */
+const KEY='atom-challenge-best';
+let best=[0,0,0,0], fromSheet=false, unlockAll=false;
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null'); if(Array.isArray(s)) best=LEVELS.map((_,i)=>clampStars(s[i]));}catch(e){}
+function clampStars(x){x=Number(x); return isFinite(x)?Math.max(0,Math.min(5,Math.round(x*2)/2)):0;}
+function saveBest(){ if(fromSheet) return; try{localStorage.setItem(KEY,JSON.stringify(best));}catch(e){} }
+const unlocked=i=>unlockAll||i===0||best[i-1]>=UNLOCK_AT;
+
+/* ---------- Talking to the page around this one (Self-Check) ---------- */
+const framed=window.parent!==window;
+function tell(msg){ if(framed) try{window.parent.postMessage(msg,'*');}catch(e){} }
+window.addEventListener('message',e=>{
+  if(!framed||e.source!==window.parent) return;
+  const d=e.data; if(!d||typeof d!=='object') return;
+  const t=d.simTheme; if(t==='light'||t==='dark'){ root.setAttribute('data-theme',t); showThemeIcon(); }
+  const s=d.simStars;
+  if(s&&typeof s==='object'&&Array.isArray(s.best)){
+    if(s.own){ fromSheet=true; best=LEVELS.map((_,i)=>clampStars(s.best[i])); }
+    else best=LEVELS.map((_,i)=>Math.max(best[i],clampStars(s.best[i])));
+    unlockAll=!!s.unlockAll;
+    document.body.classList.toggle('compact',!!s.compact);
+    if(s.compact) $('howTo').open=false;
+    document.documentElement.style.overflow='hidden';  /* the page sizes this frame to fit, so no scrollbar (one would change the width and the height) */
+    tellHeight(true);
+    const note=$('note'); note.textContent=typeof s.note==='string'?s.note.slice(0,200):''; note.hidden=!note.textContent;
+    if(!$('menu').hidden) drawMenu();
+  }
+});
+let lastH=0;
+function tellHeight(force){ const h=Math.ceil(Math.max(document.documentElement.getBoundingClientRect().height,document.body.scrollHeight)); if(force||Math.abs(h-lastH)>2){lastH=h; tell({simHeight:h});} }
+if(framed&&window.ResizeObserver) new ResizeObserver(()=>tellHeight()).observe(document.body);
+tell({simStarsReady:1});
+
+/* ---------- Screens ---------- */
+const ICONS=[
+  /* 1: a corner of the periodic table, one cell picked */
+  '<svg class="icon" viewBox="0 0 120 80"><g font-family="Poppins,sans-serif" font-size="11" font-weight="700" text-anchor="middle">'+
+    [['H',0,0],['He',5,0],['Li',0,1],['Be',1,1],['B',2,1],['C',3,1],['N',4,1],['O',5,1],['Na',0,2],['Mg',1,2],['Al',2,2],['Si',3,2],['P',4,2],['S',5,2]].map(([s,x,y])=>{
+      const hit=s==='N'; return '<rect x="'+(6+x*18)+'" y="'+(6+y*22)+'" width="17" height="21" rx="2" fill="'+(hit?'#2457c5':'#fff')+'" stroke="#55627a"/><text x="'+(14.5+x*18)+'" y="'+(21+y*22)+'" fill="'+(hit?'#fff':'#17202c')+'">'+s+'</text>';}).join('')+'</g></svg>',
+  /* 2: a + and − charge badge over a small nucleus */
+  '<svg class="icon" viewBox="0 0 120 80"><circle cx="44" cy="44" r="26" fill="none" stroke="#7f9bd1" stroke-width="2" stroke-dasharray="4 4"/><circle cx="40" cy="42" r="7" fill="#e0533c"/><circle cx="49" cy="45" r="7" fill="#7d8796"/><circle cx="43" cy="51" r="7" fill="#e0533c"/><circle cx="70" cy="44" r="5" fill="#2f7de1"/>'+
+    '<rect x="74" y="8" width="40" height="26" rx="8" fill="#fff" stroke="#55627a"/><text x="86" y="27" font-family="Poppins,sans-serif" font-size="18" font-weight="800" fill="#c0392b" text-anchor="middle">+</text><text x="102" y="27" font-family="Poppins,sans-serif" font-size="18" font-weight="800" fill="#2457c5" text-anchor="middle">−</text></svg>',
+  /* 3: a symbol box with a missing corner */
+  '<svg class="icon" viewBox="0 0 120 80"><rect x="35" y="4" width="50" height="72" rx="3" fill="#fff" stroke="#17202c" stroke-width="2.5"/><g font-family="Poppins,sans-serif" font-weight="800"><text x="41" y="20" font-size="12" fill="#17202c">12</text><text x="79" y="20" font-size="12" fill="#c0392b" text-anchor="end">?</text><text x="60" y="52" font-size="28" fill="#17202c" text-anchor="middle">C</text><text x="41" y="70" font-size="12" fill="#e0533c">6</text></g></svg>',
+  /* 4: an atom being built */
+  '<svg class="icon" viewBox="0 0 120 80"><circle cx="50" cy="40" r="32" fill="none" stroke="#7f9bd1" stroke-width="2" stroke-dasharray="4 4"/><circle cx="50" cy="40" r="17" fill="none" stroke="#7f9bd1" stroke-width="2" stroke-dasharray="4 4"/><circle cx="46" cy="38" r="6" fill="#e0533c"/><circle cx="54" cy="41" r="6" fill="#7d8796"/><circle cx="49" cy="46" r="6" fill="#e0533c"/><circle cx="67" cy="40" r="4.5" fill="#2f7de1"/><circle cx="18" cy="40" r="4.5" fill="#2f7de1"/>'+
+    '<circle cx="100" cy="22" r="13" fill="#1f8a4c"/><path d="M100 15v14M93 22h14" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>'
+];
+const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+function show(id){ ['menu','play','done'].forEach(s=>$(s).hidden=s!==id); if(framed) requestAnimationFrame(()=>tellHeight()); }
+function drawMenu(){
+  const box=$('levels'); box.textContent='';
+  LEVELS.forEach((L,i)=>{
+    const b=el('button','lvl'); b.type='button'; b.setAttribute('data-l',i);
+    b.insertAdjacentHTML('beforeend',ICONS[i]);
+    b.append(el('span','num','Level '+(i+1)),el('span','name',L.name));
+    const sb=el('span','starbox'); sb.appendChild(starsEl(best[i],20)); b.appendChild(sb);
+    if(!unlocked(i)){
+      b.disabled=true;
+      const lk=el('span','lock'); lk.innerHTML=LOCK; lk.appendChild(el('span',null,'Get 4 stars on Level '+i+' to unlock'));
+      b.appendChild(lk); b.setAttribute('aria-label','Level '+(i+1)+', '+L.name+', locked: get 4 stars on Level '+i+' to unlock');
+    } else b.setAttribute('aria-label','Level '+(i+1)+', '+L.name+', best '+best[i]+' of 5 stars');
+    b.addEventListener('click',()=>start(i));
+    box.appendChild(b);
+  });
+  show('menu');
+}
+
+let G=null;   /* the game being played: level, challenges, which one, points, tries on this one */
+function start(lv){
+  used={};
+  G={lv,list:shuffle(LEVELS[lv].make()),i:0,score:0,tries:0};
+  G.max=G.list.length*POINTS_FIRST;
+  show('play'); showChallenge();
+}
+function showChallenge(){
+  const ch=G.list[G.i]; G.tries=0; G.done=false;
+  $('barLevel').textContent='Level '+(G.lv+1)+': '+LEVELS[G.lv].name;
+  $('barCount').textContent='Question '+(G.i+1)+' of '+G.list.length;
+  $('barScore').textContent='Points: '+G.score;
+  $('prompt').textContent=ch.prompt;
+  const g=$('given'), a=$('answer'); g.textContent=''; a.textContent='';
+  $('board').classList.toggle('even',!!ch.even);
+  const fb=$('fb'); fb.textContent=''; fb.className='fb';
+  ch.build(g,a,refresh);
+  $('check').hidden=false; $('next').hidden=true;
+  refresh();
+  const first=a.querySelector('input,button'); if(first&&!matchMedia('(pointer:coarse)').matches) try{first.focus({preventScroll:true});}catch(e){}
+}
+function refresh(){ if(G&&!G.done) $('check').disabled=!G.list[G.i].ready(); }
+function feedback(kind,title,text){
+  const fb=$('fb'); fb.className='fb '+kind; fb.textContent='';
+  fb.appendChild(el('b',null,title)); if(text) fb.appendChild(el('span','why',text));
+}
+function check(){
+  if(!G||G.done) return;
+  const ch=G.list[G.i]; if(!ch.ready()) return;
+  const r=ch.check();
+  if(r===true){
+    const pts=G.tries===0?POINTS_FIRST:POINTS_SECOND; G.score+=pts;
+    feedback('ok','Correct! +'+pts+(pts===1?' point':' points'),ch.why); finishOne();
+  } else {
+    G.tries++;
+    if(G.tries===1) feedback('try','Not quite. Try again.',r);
+    else { ch.reveal(); feedback('show','Here is the right answer (no points this time).',ch.why); finishOne(); }
+  }
+  $('barScore').textContent='Points: '+G.score;
+}
+function finishOne(){ G.done=true; G.list[G.i].lock(); $('check').hidden=true; $('next').hidden=false; $('next').textContent=G.i+1<G.list.length?'Next':'See my stars'; $('next').focus({preventScroll:true}); }
+function next(){
+  if(!G||!G.done) return;
+  G.i++;
+  if(G.i<G.list.length){ showChallenge(); return; }
+  const stars=starsFor(G.score,G.max), lv=G.lv;
+  best[lv]=Math.max(best[lv],stars); saveBest();
+  tell({simStars:{game:'Atom Challenge',levels:best.slice(),names:LEVELS.map(L=>L.name),level:lv+1,stars:stars,points:G.score,max:G.max}});
+  $('doneTitle').textContent=stars>=5?'Perfect!':stars>=UNLOCK_AT?'Great job!':stars>=2.5?'Good try!':'Keep practicing!';
+  const ds=$('doneStars'); ds.textContent=''; ds.appendChild(starsEl(stars,44));
+  $('doneScore').textContent='You earned '+G.score+' of '+G.max+' points.';
+  const last=lv===LEVELS.length-1;
+  $('doneMsg').textContent=stars>=UNLOCK_AT?(last?'You finished the last level!':'Level '+(lv+2)+' is unlocked.'):
+    (last?'Play again for new atoms. Your best score is the one that counts.':'You need 4 stars to unlock Level '+(lv+2)+'. Play again for new atoms.')+
+    (best[lv]>stars?' (Your best on this level is still '+best[lv]+' stars.)':'');
+  $('nextLevel').hidden=last||!unlocked(lv+1);
+  show('done');
+  (last||!unlocked(lv+1)?$('again'):$('nextLevel')).focus({preventScroll:true});
+}
+function enterPressed(){ if(G&&!$('play').hidden){ if(!$('check').hidden) check(); else next(); } }
+$('check').addEventListener('click',check);
+$('next').addEventListener('click',next);
+$('quit').addEventListener('click',()=>{G=null; drawMenu();});
+$('again').addEventListener('click',()=>start(G.lv));
+$('nextLevel').addEventListener('click',()=>start(G.lv+1));
+$('toMenu').addEventListener('click',()=>{G=null; drawMenu();});
+drawMenu();
+
+/* for the test page only */
+window.__atom={LEVELS,makeAtom,tablePos,SYM,NEUTRONS,starsFor,get G(){return G;},get best(){return best;}};
+})();
+</script>
+<script>
+/* Shown inside the textbook's Sims page: tell that page which sim is open, so its address can name the sim. */
+(function(){
+  if (window.parent === window) return;
+  window.addEventListener('pageshow', function(){
+    try { window.parent.postMessage({ simLibrary: { path: location.pathname, title: document.title } }, '*'); } catch (e) {}
+  });
+})();
+</script>
+</body></html>
