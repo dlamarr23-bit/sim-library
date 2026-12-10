@@ -64,9 +64,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
   display:flex;flex-direction:column;gap:clamp(10px,1.25vw,18px);
 }
 header{display:flex;align-items:center;gap:12px;justify-content:space-between}
-header .grow{min-width:0}
-header .series{display:block;font-size:clamp(13px,1.2vw,17px);font-weight:800}
-header h1{margin:2px 0 0;font-size:clamp(28px,4vw,55px);font-weight:800;letter-spacing:-.045em;line-height:1.08}
+header h1{min-width:0;margin:0;font-size:clamp(28px,4vw,55px);font-weight:800;letter-spacing:-.045em;line-height:1.08}
 .iconbtn{
   flex:none;width:46px;height:46px;border-radius:12px;border:1px solid var(--line);
   background:var(--chip);color:var(--ink);cursor:pointer;display:grid;place-items:center;
@@ -245,10 +243,7 @@ h2{margin:0;font-weight:800}
 </script>
 </head><body><div class="wrap">
   <header>
-    <div class="grow">
-      <span class="series">Motion Lab · Chemical Reactions</span>
-      <h1>Equation Balancer</h1>
-    </div>
+    <h1>Equation Balancer</h1>
     <button class="iconbtn" id="themeBtn" type="button" aria-label="Switch light or dark mode"></button>
   </header>
 
