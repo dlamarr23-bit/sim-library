@@ -1267,11 +1267,12 @@
 })();
 </script>
 <script>
-/* Shown inside the textbook's Sims page: tell that page which sim is open, so its address can name the sim. */
+/* Shown inside the textbook's Sims page: tell that page the library home is open, so its address goes back to /sims.
+   Always path "/": the library shows this home page at any address it has no sim for (e.g. /not-real/). */
 (function(){
   if (window.parent === window) return;
   window.addEventListener('pageshow', function(){
-    try { window.parent.postMessage({ simLibrary: { path: location.pathname, title: document.title } }, '*'); } catch (e) {}
+    try { window.parent.postMessage({ simLibrary: { path: "/", title: document.title } }, '*'); } catch (e) {}
   });
 })();
 </script>
