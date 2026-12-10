@@ -83,6 +83,8 @@ mark,.must{background:var(--hl);color:var(--hl-ink);padding:0 .25em;border-radiu
 .btn{font:inherit;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 12px;cursor:pointer;white-space:nowrap}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .btn.danger{color:var(--bad)}
+@media (max-width:640px){ .toolbar{gap:4px;padding:4px 4px 4px 10px} .toolbar .btn{padding:6px 9px;font-size:11px;letter-spacing:.04em} .toolbar .kbd{display:none} }
+@media (max-width:420px){ .toolbar .lbl{display:none} .toolbar{padding-left:4px;gap:3px} .toolbar .btn{padding:6px 7px;letter-spacing:.02em} }
 .toast{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:13px;padding:7px 14px;border-radius:999px;max-width:calc(100% - 20px);text-align:center;transition:opacity .3s}
 .controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .chk{display:flex;align-items:center;gap:6px;font-size:13px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer;user-select:none}
@@ -165,13 +167,13 @@ details.card ol{margin:0;padding-left:22px;display:flex;flex-direction:column;ga
       </div>
       <div class="stage" id="stage">
         <canvas id="cv" aria-label="Circuit workbench. Drag parts here and connect their ends."></canvas>
-        <div class="hint" id="hint">Drag parts from the tray onto this workbench.<br>Connect the loose ends to build a loop.</div>
+        <div class="hint" id="hint">Drag parts from the tray onto this workbench.<br>Each part snaps between two dots. Parts that touch the same dot are connected.</div>
         <div class="toast" id="toast" hidden></div>
         <div class="toolbar" id="toolbar" hidden>
           <span class="lbl" id="selLbl">Wire</span>
           <button class="btn pri" type="button" id="btnToggle" hidden>Open switch</button>
-          <button class="btn" type="button" id="btnSplit" hidden>Disconnect</button>
-          <button class="btn danger" type="button" id="btnDelete">Delete</button>
+          <button class="btn" type="button" id="btnTurn" title="Turn the part a quarter turn">Turn</button>
+          <button class="btn danger" type="button" id="btnDelete" title="Delete (or press the Delete or Backspace key)">Delete<span class="kbd"> (Del)</span></button>
         </div>
       </div>
       <div class="controls">
@@ -226,13 +228,13 @@ details.card ol{margin:0;padding-left:22px;display:flex;flex-direction:column;ga
       <summary>How to use this simulation <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
       <div class="body">
         <ol>
-          <li><strong>Add parts.</strong> Drag a part from the tray onto the blue workbench. You can also tap a part to drop it in the middle.</li>
-          <li><strong>Connect ends.</strong> Every part has two ends. A <strong>dashed red circle</strong> is a loose end. Drag one end onto another end to join them.</li>
-          <li><strong>Move or turn parts.</strong> Drag the middle of a part to move it. Drag one end to turn or stretch it.</li>
+          <li><strong>Add parts.</strong> Drag a part from the tray onto the blue workbench. It snaps into the space between two dots. You can also tap a part in the tray to drop it on the bench.</li>
+          <li><strong>Connect ends.</strong> Parts that touch the <strong>same dot</strong> are connected. A <strong>dashed red circle</strong> is a loose end. Put another part on that dot to close the gap.</li>
+          <li><strong>Move or turn parts.</strong> Drag a part to a new space. A green line shows where it will land. To turn a part, tap it, then press <strong>Turn</strong>.</li>
           <li><strong>Check the status bar.</strong> It tells you if the circuit is <strong>open</strong>, <strong>complete</strong>, or a <strong>short circuit</strong>. Blue dots show electrons moving.</li>
           <li><strong>Use the switch.</strong> Tap a switch to open or close it.</li>
-          <li><strong>Test items.</strong> The <strong>test items</strong> are in the tray below the switch. Predict: conductor or insulator? Then put an item in your loop in place of one wire. Connect a wire end right to each side of the item and watch the bulb.</li>
-          <li><strong>Fix mistakes.</strong> Tap a part to delete it. Tap a joined end to disconnect it. <strong>Reset bench</strong> starts over.</li>
+          <li><strong>Test items.</strong> The <strong>test items</strong> are in the tray below the switch. Predict: conductor or insulator? Then put an item in your loop in place of one wire and watch the bulb.</li>
+          <li><strong>Fix mistakes.</strong> Tap a part, then press <strong>Delete</strong> or <strong>Backspace</strong> (or the Delete button). Drag a part away to disconnect it. <strong>Reset bench</strong> starts over.</li>
         </ol>
       </div>
     </details>
@@ -271,18 +273,32 @@ const MATLEN={clip:66,coatclip:66,coin:38,toycoin:38,foil:72,ribbon:72,key:72,gl
 const MAT_ORDER=['clip','glass','coin','ribbon','lead','toycoin','foil','tile','key','coatclip','bill'];
 const PARTS=[{type:'wire',name:'Wire'},{type:'battery',name:'Battery'},{type:'bulb',name:'Light Bulb'},{type:'switch',name:'Switch'}];
 
+/* Pegboard: parts always sit between two neighboring dots (posts). Parts that touch the same post are connected. */
+const GS=120, GX0=40, GY0=72, GCOLS=6, GROWS=4;
 let verts=new Map(), elems=[], nid=1;
-function newVert(x,y){const v={id:nid++,x,y}; verts.set(v.id,v); return v;}
+const postAt=[]; // postAt[row][col] = post id
+function newVert(x,y,i,j){const v={id:nid++,x,y,i,j}; verts.set(v.id,v); return v;}
+for(let j=0;j<GROWS;j++){postAt.push([]); for(let i=0;i<GCOLS;i++) postAt[j].push(newVert(GX0+i*GS,GY0+j*GS,i,j).id);}
+const DIRS=[[1,0],[0,1],[-1,0],[0,-1]];
+function dirOf(e){const A=verts.get(e.a), B=verts.get(e.b); return [B.i-A.i,B.j-A.j];}
+function occupied(a,b,exceptId){return elems.some(e=>e.id!==exceptId&&!e.lifted&&((e.a===a&&e.b===b)||(e.a===b&&e.b===a)));}
+/* the free space nearest (x,y); dirs = which ways the part may point */
+function bestSlot(x,y,dirs,exceptId){ let best=null,bd=Infinity;
+  for(let j=0;j<GROWS;j++) for(let i=0;i<GCOLS;i++) for(let k=0;k<dirs.length;k++){ const [dx,dy]=dirs[k], i2=i+dx, j2=j+dy;
+    if(i2<0||j2<0||i2>=GCOLS||j2>=GROWS) continue; const a=postAt[j][i], b=postAt[j2][i2]; if(occupied(a,b,exceptId)) continue;
+    const mx=GX0+(i+dx/2)*GS, my=GY0+(j+dy/2)*GS, d=Math.hypot(mx-x,my-y)+k*0.5; // tiny tie-break: earlier directions first
+    if(d<bd){bd=d; best={a,b};} }
+  return best; }
 function addElem(type,cx,cy,extra){
-  const L=type==='material'?MATLEN[extra.mat]:120;
-  const a=newVert(clampX(cx-L/2),clampY(cy)), b=newVert(clampX(cx+L/2),clampY(cy));
-  const e=Object.assign({id:nid++,type,a:a.id,b:b.id,closed:true,phase:0,I:0,P:0},extra||{});
+  const s=bestSlot(cx,cy,[[1,0],[0,1]]); if(!s){toast('The workbench is full. Delete a part to make room.'); return null;}
+  const e=Object.assign({id:nid++,type,a:s.a,b:s.b,closed:true,phase:0,I:0,P:0},extra||{});
   elems.push(e); changed(); return e;
 }
-function clampX(x){return Math.max(14,Math.min(W-14,x));}
-function clampY(y){return Math.max(14,Math.min(H-14,y));}
-function degree(vid){let n=0; for(const e of elems) if(e.a===vid||e.b===vid) n++; return n;}
-function elemsAt(vid){return elems.filter(e=>e.a===vid||e.b===vid);}
+function degree(vid){let n=0; for(const e of elems) if(!e.lifted&&(e.a===vid||e.b===vid)) n++; return n;}
+function elemsAt(vid){return elems.filter(e=>!e.lifted&&(e.a===vid||e.b===vid));}
+/* where a part is drawn: on its posts, or floating under the pointer while it is dragged */
+function posFor(e){ if(e.lifted&&e.float){const f=e.float, h=GS/2; return [{x:f.x-f.dx*h,y:f.y-f.dy*h},{x:f.x+f.dx*h,y:f.y+f.dy*h}];}
+  return [verts.get(e.a),verts.get(e.b)]; }
 function elName(e){ if(e.type==='material') return MATS[e.mat].name; return PARTS.find(p=>p.type===e.type).name; }
 
 /* ---------- Circuit solver (nodal analysis) ---------- */
@@ -302,7 +318,7 @@ function solve(ov){
   const G=[];for(let i=0;i<n;i++){G.push(new Float64Array(n)); G[i][i]=1e-9;}
   const J=new Float64Array(n);
   const st=(i,j,g)=>{G[i][i]+=g;G[j][j]+=g;G[i][j]-=g;G[j][i]-=g;};
-  for(const e of elems){
+  for(const e of elems){ if(e.lifted) continue;
     const i=ix.get(e.a), j=ix.get(e.b);
     if(e.type==='battery'){const g=1/RINT; st(i,j,g); J[j]+=VBAT*g; J[i]-=VBAT*g; continue;}
     const r=resOf(e,ov); if(r==null) continue; st(i,j,1/r);
@@ -318,7 +334,7 @@ function solve(ov){
   const V=new Array(n).fill(0);
   for(let r=n-1;r>=0;r--){let s=b[r]; for(let k=r+1;k<n;k++) s-=A[r][k]*V[k]; V[r]=Math.abs(A[r][r])<1e-15?0:s/A[r][r];}
   const out=new Map();
-  for(const e of elems){
+  for(const e of elems){ if(e.lifted){out.set(e.id,{I:0,P:0}); continue;}
     const va=V[ix.get(e.a)], vb=V[ix.get(e.b)]; let I=0;
     if(e.type==='battery') I=(VBAT-(vb-va))/RINT;
     else {const r=resOf(e,ov); I=r==null?0:(va-vb)/r;}
@@ -345,7 +361,7 @@ function changed(){
   }
   state={short,flowing:batI>0.05,litCount,hasBattery:hasBat};
   // material tests
-  for(const m of elems.filter(e=>e.type==='material')){
+  for(const m of elems.filter(e=>e.type==='material'&&!e.lifted)){
     const sA=solve({id:m.id,mode:'conduct'}), sB=solve({id:m.id,mode:'remove'});
     let valid=false;
     for(const e of elems) if(e.type==='bulb'){ if(sA.get(e.id).P>LIT && sB.get(e.id).P<LIT) valid=true; }
@@ -359,6 +375,11 @@ function changed(){
   for(const e of elems) if(e.type==='switch'&&e.closed&&Math.abs(e.I)>0.05&&litCount>0) chal.sw=true;
   if(Object.keys(tested).length===MAT_ORDER.length) chal.tested=true;
   if(tested.lead) chal.lead=true;
+  // the middle of each group of connected parts, so bulbs and labels face out of their own loop
+  const up=new Map(), root=v=>{while(up.has(v)&&up.get(v)!==v) v=up.get(v); return v;};
+  const on=elems.filter(e=>!e.lifted); for(const e of on){ up.set(root(e.a),root(e.b)); if(!up.has(root(e.b))) up.set(root(e.b),root(e.b)); }
+  const sums=new Map(); for(const e of on){ const r=root(e.a), A=verts.get(e.a), B=verts.get(e.b), c=sums.get(r)||{x:0,y:0,n:0}; c.x+=(A.x+B.x)/2; c.y+=(A.y+B.y)/2; c.n++; sums.set(r,c); }
+  for(const e of on){ const c=sums.get(root(e.a)); e.cen={x:c.x/c.n,y:c.y/c.n}; }
   renderStatus(); renderChal(); updateHint();
 }
 
@@ -366,7 +387,7 @@ function changed(){
 const statusEl=document.getElementById('status'), sT=document.getElementById('statusT'), sS=document.getElementById('statusS'), energy=document.getElementById('energy');
 function renderStatus(){
   // loose ends only count in the part of the circuit that touches a battery
-  const reach=liveSet; reach.clear(); const stack=[]; for(const e of elems) if(e.type==='battery'){stack.push(e.a,e.b);}
+  const reach=liveSet; reach.clear(); const stack=[]; for(const e of elems) if(e.type==='battery'&&!e.lifted){stack.push(e.a,e.b);}
   while(stack.length){const v=stack.pop(); if(reach.has(v)) continue; reach.add(v); for(const e of elemsAt(v)){stack.push(e.a,e.b);}}
   const loose=[...reach].filter(v=>degree(v)===1).length;
   let cls='open', t, s;
@@ -377,7 +398,7 @@ function renderStatus(){
     s=state.litCount===0?'Current flows, but no bulb is in the loop.':(state.litCount===1?'The loop is complete, so the bulb lights.':state.litCount+' bulbs are lit.');}
   else { t='Open circuit: no current';
     const openSw=elems.some(e=>e.type==='switch'&&!e.closed);
-    s=loose?'There is a gap. Look for loose ends (dashed red circles) and connect them.':(openSw?'A switch is open. Tap it to close the loop.':'Something in the loop is blocking current. It might be an insulator.');}
+    s=loose?'There is a gap. Look for loose ends (dashed red circles). Put a part on that dot to close the loop.':(openSw?'A switch is open. Tap it to close the loop.':'Something in the loop is blocking current. It might be an insulator.');}
   statusEl.className='statusbar '+cls; sT.textContent=t; sS.textContent=s;
   energy.classList.toggle('on',state.flowing&&state.litCount>0&&!state.short);
 }
@@ -426,13 +447,16 @@ const DRAW={
   battery(c,L,e,hot){ drawLeads(c,L,76);
     if(hot){const g=c.createRadialGradient(0,0,5,0,0,70); g.addColorStop(0,'rgba(255,90,0,.8)'); g.addColorStop(1,'rgba(255,90,0,0)'); c.fillStyle=g; c.fillRect(-80,-70,160,140);
       c.fillStyle='rgba(255,170,0,.95)'; const t=performance.now()/120; c.beginPath(); for(let k=-2;k<=2;k++){const x=k*12, h=26+8*Math.sin(t+k*2); c.moveTo(x-7,-12); c.quadraticCurveTo(x-6,-12-h*.6,x,-12-h); c.quadraticCurveTo(x+6,-12-h*.6,x+7,-12);} c.fill();}
+    const m=drawMirror?-1:1; // drawn turned around: keep the + end on the battery's real + side, text still upright
+    c.save(); c.scale(m,1);
     rr(c,-38,-14,58,28,4); c.fillStyle='#1d1f24'; c.fill();
     rr(c,18,-14,18,28,3); c.fillStyle='#e0a03a'; c.fill();
     c.fillStyle='#c9c9c9'; c.fillRect(36,-6,4,12);
     c.fillStyle='rgba(255,255,255,.18)'; c.fillRect(-36,-11,72,5);
-    c.fillStyle='#fff'; c.font='800 11px Poppins, sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('9 V',-10,1);
-    c.fillStyle='#1d1f24'; c.font='800 14px Poppins, sans-serif'; c.fillText('+',27,1);
-    c.fillStyle='#fff'; c.fillText('−',-30,0);
+    c.restore();
+    c.fillStyle='#fff'; c.font='800 11px Poppins, sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('9 V',-10*m,1);
+    c.fillStyle='#1d1f24'; c.font='800 14px Poppins, sans-serif'; c.fillText('+',27*m,1);
+    c.fillStyle='#fff'; c.fillText('−',-30*m,0);
   },
   bulb(c,L,e){ drawLeads(c,L,26); const b=Math.min(1,(e?e.P:0)/PMAX);
     if(b>0.02){const g=c.createRadialGradient(0,-42,6,0,-42,26+70*b); g.addColorStop(0,'rgba(255,240,140,'+(0.95*b+.05)+')'); g.addColorStop(1,'rgba(255,220,80,0)'); c.fillStyle=g; c.beginPath(); c.arc(0,-42,26+70*b,0,7); c.fill();}
@@ -452,8 +476,14 @@ const DRAW={
     c.fillStyle='#222'; rr(c,40,-5,14,10,3); c.fill(); c.restore();
     c.fillStyle='#ddd'; c.beginPath(); c.arc(-24,0,2.2,0,7); c.fill();
   },
-  material(c,L,e,_,mat){ const k=e?e.mat:mat; MAT_DRAW[k](c); }
+  material(c,L,e,_,mat){ const k=e?e.mat:mat;
+    if(e&&e.id){ const h=MATLEN[k]/2; if(L/2>h+12){ // test leads with small clips reach from each dot to the item
+      c.lineCap='round'; c.strokeStyle='#22262c'; c.lineWidth=5; c.beginPath(); c.moveTo(-L/2,0); c.lineTo(-h-9,0); c.moveTo(h+9,0); c.lineTo(L/2,0); c.stroke();
+      c.strokeStyle='#4a515b'; c.lineWidth=2; c.stroke();
+      clipJaw(c,-h-10,1); clipJaw(c,h+10,-1); } }
+    MAT_DRAW[k](c); }
 };
+let drawMirror=false;
 function clipShape(c,col,w){ c.lineJoin='round'; c.lineCap='round'; c.strokeStyle=col; c.lineWidth=w;
   c.beginPath(); c.moveTo(-26,6); c.lineTo(22,6); c.arc(22,0,6,Math.PI/2,-Math.PI/2,true); c.lineTo(-30,-6); c.arc(-30,-1,5,-Math.PI/2,Math.PI/2,true); c.lineTo(16,4); c.arc(16,1,3,Math.PI/2,-Math.PI/2,true); c.lineTo(-20,-2); c.stroke(); }
 const MAT_DRAW={
@@ -479,23 +509,40 @@ const MAT_DRAW={
 };
 
 const opt={elec:true,labels:true};
-let sel=null; // {kind:'elem'|'vert', id}
-let snapTarget=null;
+let sel=null; // {kind:'elem', id}
+let preview=null; // {a,b}: the space a dragged part will land in
+/* how a part is drawn: text upright (th), battery + end kept on its real side (mirror),
+   and gs = which side faces out of the circuit (+1: local -y). Bulb glass and labels use it. */
+function viewAngle(A,B,centroid){ const ang=Math.atan2(B.y-A.y,B.x-A.x), horiz=Math.abs(B.x-A.x)>=Math.abs(B.y-A.y);
+  const th=horiz?0:Math.PI/2, mx=(A.x+B.x)/2, my=(A.y+B.y)/2; let gs;
+  if(horiz){ let up=true; if(centroid&&my>centroid.y+1) up=false; if(my>GY0+(GROWS-1)*GS-1) up=true; gs=up?1:-1; } // local -y = up
+  else { let right=mx<W/2; if(centroid){ if(mx<centroid.x-1) right=false; else if(mx>centroid.x+1) right=true; }
+    if(mx<GX0+1) right=true; if(mx>GX0+(GCOLS-1)*GS-1) right=false; gs=right?1:-1; } // local -y = right
+  return {th,mirror:Math.cos(ang-th)<0,gs}; }
+function drawPart(e){
+  const [A,B]=posFor(e), L=Math.hypot(B.x-A.x,B.y-A.y), va=viewAngle(A,B,e.lifted?null:e.cen);
+  ctx.save(); ctx.translate((A.x+B.x)/2,(A.y+B.y)/2); ctx.rotate(va.th);
+  if(e.lifted){ctx.globalAlpha=.85;}
+  if(sel&&sel.id===e.id&&!e.lifted){ctx.strokeStyle='rgba(255,255,255,.75)'; ctx.lineWidth=26; ctx.lineCap='round'; lead(ctx,-L/2,L/2);}
+  if(e.type==="bulb"&&va.gs<0) ctx.scale(1,-1);
+  drawMirror=va.mirror; DRAW[e.type](ctx,L,e,state.short&&e.type==='battery'&&Math.abs(e.I)>8); drawMirror=false;
+  ctx.restore();
+}
 function drawScene(t){
   ctx.setTransform(dpr*scale,0,0,dpr*scale,0,0);
   ctx.clearRect(0,0,W,H);
-  // grid dots
-  ctx.fillStyle='rgba(255,255,255,.18)'; for(let x=20;x<W;x+=40) for(let y=20;y<H;y+=40){ctx.fillRect(x-1,y-1,2,2);}
-  for(const e of elems){
-    const A=verts.get(e.a), B=verts.get(e.b), L=Math.hypot(B.x-A.x,B.y-A.y), ang=Math.atan2(B.y-A.y,B.x-A.x);
-    ctx.save(); ctx.translate((A.x+B.x)/2,(A.y+B.y)/2); ctx.rotate(ang);
-    if(sel&&sel.kind==='elem'&&sel.id===e.id){ctx.strokeStyle='rgba(255,255,255,.75)'; ctx.lineWidth=26; ctx.lineCap='round'; lead(ctx,-L/2,L/2);}
-    DRAW[e.type](ctx,L,e,state.short&&e.type==='battery'&&Math.abs(e.I)>8);
-    ctx.restore();
-  }
+  // empty dots of the pegboard
+  ctx.fillStyle=C['stage-ink']||'#1d2a3d'; ctx.globalAlpha=.5;
+  for(const v of verts.values()){ ctx.beginPath(); ctx.arc(v.x,v.y,5,0,7); ctx.fill(); }
+  ctx.globalAlpha=1;
+  // where a dragged part will land
+  if(preview){ const A=verts.get(preview.a), B=verts.get(preview.b); ctx.strokeStyle=C.good||'#1f8a4c'; ctx.globalAlpha=.55; ctx.lineWidth=16; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(B.x,B.y); ctx.stroke(); ctx.globalAlpha=1; ctx.lineWidth=4;
+    for(const v of [A,B]){ctx.beginPath(); ctx.arc(v.x,v.y,13,0,7); ctx.stroke();} }
+  for(const e of elems) if(!e.lifted) drawPart(e);
   // electrons
   if(opt.elec){
-    for(const e of elems){ if(Math.abs(e.I)<0.02) continue;
+    for(const e of elems){ if(Math.abs(e.I)<0.02||e.lifted) continue;
       const A=verts.get(e.a), B=verts.get(e.b), L=Math.hypot(B.x-A.x,B.y-A.y); if(L<1) continue;
       const ux=(B.x-A.x)/L, uy=(B.y-A.y)/L, sp=22;
       const ph=((e.phase%sp)+sp)%sp;
@@ -506,22 +553,24 @@ function drawScene(t){
   }
   // vertices
   const pulse=0.5+0.5*Math.sin(t/260);
-  for(const v of verts.values()){ const d=degree(v.id);
+  for(const v of verts.values()){ const d=degree(v.id); if(!d) continue;
     if(d===1){ const live=liveSet.has(v.id); ctx.setLineDash([4,3]); ctx.strokeStyle=live?(C.bad||'#c0392b'):'rgba(30,40,60,.35)'; ctx.lineWidth=2.2; ctx.beginPath(); ctx.arc(v.x,v.y,live?12+pulse*1.5:11,0,7); ctx.stroke(); ctx.setLineDash([]); }
-    else { ctx.fillStyle='#3a2410'; ctx.beginPath(); ctx.arc(v.x,v.y,5,0,7); ctx.fill(); }
-    if(sel&&sel.kind==='vert'&&sel.id===v.id){ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(v.x,v.y,14,0,7); ctx.stroke();}
+    else { ctx.fillStyle='#3a2410'; ctx.beginPath(); ctx.arc(v.x,v.y,6.5,0,7); ctx.fill(); }
   }
-  if(snapTarget){const v=verts.get(snapTarget); if(v){ctx.strokeStyle=C.good||'#1f8a4c'; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(v.x,v.y,16,0,7); ctx.stroke();}}
   // labels
-  if(opt.labels){ ctx.font='700 16px Poppins, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-    for(const e of elems){ if(e.type==='wire') continue; const A=verts.get(e.a), B=verts.get(e.b);
-      const mx=(A.x+B.x)/2, my=(A.y+B.y)/2; const ang=Math.atan2(B.y-A.y,B.x-A.x);
-      let nx=-Math.sin(ang), ny=Math.cos(ang); // perpendicular (local +y)
-      const off=e.type==='material'?24:30; ctx.font=(e.type==='material'?'700 14px':'700 16px')+' Poppins, sans-serif'; const lx=mx+nx*off, ly=my+ny*off;
+  if(opt.labels){ ctx.textBaseline='middle';
+    for(const e of elems){ if(e.type==='wire'||e.lifted) continue; const A=verts.get(e.a), B=verts.get(e.b);
+      const mx=(A.x+B.x)/2, my=(A.y+B.y)/2, va=viewAngle(A,B,e.cen), k=(e.type==="bulb"?-1:1)*va.gs;
+      const nx=Math.sin(va.th)*k, ny=-Math.cos(va.th)*k; // outward, or inward for a bulb
+      const off=e.type==='material'?24:30; ctx.font=(e.type==='material'?'700 14px':'700 16px')+' Poppins, sans-serif';
       const txt=elName(e)+(e.type==='switch'?(e.closed?' (closed)':' (open)'):'');
-      const w=ctx.measureText(txt).width+12; ctx.fillStyle='rgba(0,0,0,.0)';
-      ctx.fillStyle=C['stage-ink']||'#1d2a3d'; ctx.globalAlpha=.92; ctx.fillText(txt,lx,ly); ctx.globalAlpha=1; }
+      ctx.fillStyle=C['stage-ink']||'#1d2a3d'; ctx.globalAlpha=.92; ctx.textAlign='center';
+      if(Math.abs(nx)>0.5){ ctx.save(); ctx.translate(mx+nx*(off-6),my); ctx.rotate(-Math.PI/2); ctx.fillText(txt,0,0); ctx.restore(); } // standing part: label runs along it
+      else ctx.fillText(txt,mx+nx*off,my+ny*off);
+      ctx.globalAlpha=1; }
   }
+  // a part being dragged floats on top
+  for(const e of elems) if(e.lifted) drawPart(e);
 }
 let last=performance.now();
 function loop(t){ const dt=Math.min(0.05,(t-last)/1000); last=t;
@@ -530,93 +579,77 @@ function loop(t){ const dt=Math.min(0.05,(t-last)/1000); last=t;
 
 /* ---------- Hit testing ---------- */
 function toWorld(ev){const r=cv.getBoundingClientRect(); return {x:(ev.clientX-r.left)/scale, y:(ev.clientY-r.top)/scale};}
-function hitVert(p,excl){ const R=Math.max(16,18/scale); let best=null,bd=R;
-  for(const v of verts.values()){ if(excl&&excl.has(v.id)) continue; const d=Math.hypot(v.x-p.x,v.y-p.y); if(d<bd){bd=d;best=v;} } return best; }
-function hitElem(p){ for(let i=elems.length-1;i>=0;i--){ const e=elems[i], A=verts.get(e.a), B=verts.get(e.b);
-    const L=Math.hypot(B.x-A.x,B.y-A.y)||1, ang=Math.atan2(B.y-A.y,B.x-A.x); const dx=p.x-(A.x+B.x)/2, dy=p.y-(A.y+B.y)/2;
+function hitElem(p){ for(let i=elems.length-1;i>=0;i--){ const e=elems[i], [A,B]=posFor(e);
+    const L=Math.hypot(B.x-A.x,B.y-A.y)||1, va=viewAngle(A,B,e.lifted?null:e.cen), ang=va.th; const dx=p.x-(A.x+B.x)/2, dy=p.y-(A.y+B.y)/2;
     const lx=dx*Math.cos(ang)+dy*Math.sin(ang), ly=-dx*Math.sin(ang)+dy*Math.cos(ang);
-    const hh=e.type==='wire'?Math.max(10,14/scale):20;
-    if(Math.abs(lx)<=L/2&&Math.abs(ly)<=hh) return e;
-    if(e.type==='bulb'&&Math.hypot(lx,ly+40)<26) return e;
+    const hh=e.type==='wire'?Math.max(12,16/scale):Math.max(20,18/scale);
+    if(Math.abs(lx)<=L/2-6&&Math.abs(ly)<=hh) return e;
+    if(e.type==='bulb'&&Math.hypot(lx,ly+40*va.gs)<26) return e;
     if(e.type==='switch'&&lx>-30&&lx<30&&ly>-34&&ly<4) return e; }
   return null; }
 
 /* ---------- Pointer interaction on canvas ---------- */
 let drag=null;
 cv.addEventListener('pointerdown',ev=>{
-  const p=toWorld(ev); const v=hitVert(p);
-  if(v){ drag={kind:'vert',id:v.id,start:p,moved:false}; }
-  else { const e=hitElem(p); if(e) drag={kind:'elem',id:e.id,start:p,last:p,moved:false}; else { select(null); return; } }
+  try{window.focus();}catch(e){} // inside the Self-Check frame: let the Delete key reach this page
+  const p=toWorld(ev); const e=hitElem(p);
+  if(!e){ select(null); return; }
+  const [A,B]=posFor(e);
+  drag={id:e.id,start:p,grab:{x:p.x-(A.x+B.x)/2,y:p.y-(A.y+B.y)/2},moved:false};
   cv.setPointerCapture(ev.pointerId); ev.preventDefault();
 });
 cv.addEventListener('pointermove',ev=>{
   const p=toWorld(ev);
-  if(!drag){ cv.style.cursor=(hitVert(p)||hitElem(p))?'grab':'default'; return; }
-  if(!drag.moved && Math.hypot(p.x-drag.start.x,p.y-drag.start.y)*scale<5) return;
-  drag.moved=true; cv.style.cursor='grabbing';
-  if(drag.kind==='vert'){ const v=verts.get(drag.id); v.x=clampX(p.x); v.y=clampY(p.y);
-    // keep components from collapsing
-    const m0=elemsAt(v.id).find(e=>e.type==='material');
-    if(m0){ const o=verts.get(m0.a===v.id?m0.b:m0.a), len=MATLEN[m0.mat], d=Math.hypot(v.x-o.x,v.y-o.y)||1; v.x=o.x+(v.x-o.x)/d*len; v.y=o.y+(v.y-o.y)/d*len; enforceRigid(new Set([v.id])); }
-    for(const e of elemsAt(v.id)){ if(e.type==='wire'||e.type==='material') continue; const o=verts.get(e.a===v.id?e.b:e.a); const d=Math.hypot(v.x-o.x,v.y-o.y), min=e.type==='material'?104:(e.type==='battery'?88:72);
-      if(d<min){ const ux=d?(v.x-o.x)/d:1, uy=d?(v.y-o.y)/d:0; v.x=o.x+ux*min; v.y=o.y+uy*min; } }
-    const excl=new Set([v.id]); for(const e of elemsAt(v.id)) {excl.add(e.a); excl.add(e.b);}
-    const tgt=hitVert(v,excl); snapTarget=tgt?tgt.id:null;
-  } else { const e=elems.find(x=>x.id===drag.id); let dx=p.x-drag.last.x, dy=p.y-drag.last.y; drag.last=p;
-    const A=verts.get(e.a), B=verts.get(e.b);
-    dx=Math.max(14-Math.min(A.x,B.x),Math.min(W-14-Math.max(A.x,B.x),dx)); dy=Math.max(14-Math.min(A.y,B.y),Math.min(H-14-Math.max(A.y,B.y),dy));
-    A.x+=dx;A.y+=dy;B.x+=dx;B.y+=dy; enforceRigid(new Set([e.a,e.b]));
-    snapTarget=null; for(const vid of [e.a,e.b]){ const vv=verts.get(vid); const excl=new Set([e.a,e.b]); for(const x of elemsAt(vid)){excl.add(x.a);excl.add(x.b);} const t=hitVert(vv,excl); if(t){snapTarget=t.id;break;} }
-  }
+  if(!drag){ cv.style.cursor=hitElem(p)?'grab':'default'; return; }
+  if(!drag.moved && Math.hypot(p.x-drag.start.x,p.y-drag.start.y)*scale<6) return;
+  const e=elems.find(x=>x.id===drag.id); if(!e) return;
+  if(!drag.moved){ drag.moved=true; select(null); const [dx,dy]=dirOf(e); e.float={x:0,y:0,dx,dy}; e.lifted=true; changed(); } // pick it up: it leaves the circuit
+  cv.style.cursor='grabbing';
+  e.float.x=Math.max(0,Math.min(W,p.x-drag.grab.x)); e.float.y=Math.max(0,Math.min(H,p.y-drag.grab.y));
+  preview=bestSlot(e.float.x,e.float.y,[[e.float.dx,e.float.dy]],e.id)||bestSlot(e.float.x,e.float.y,DIRS,e.id);
 });
 function endDrag(ev){
-  if(!drag) return; const d=drag; drag=null; snapTarget=null; cv.style.cursor='default';
+  if(!drag) return; const d=drag; drag=null; cv.style.cursor='default';
+  const e=elems.find(x=>x.id===d.id); if(!e){preview=null; return;}
   if(!d.moved){ // tap
-    if(d.kind==='elem'){ const e=elems.find(x=>x.id===d.id); if(e.type==='switch') toggleSwitch(e); select({kind:'elem',id:d.id}); }
-    else { select(degree(d.id)>1?{kind:'vert',id:d.id}:null); }
-    return; }
-  if(d.kind==='vert') trySnap(d.id);
-  else { const e=elems.find(x=>x.id===d.id); if(e){ trySnap(e.a); if(verts.has(e.b)) trySnap(e.b); } }
-  select(null); changed();
+    if(e.type==='switch') toggleSwitch(e); select({kind:'elem',id:e.id}); return; }
+  if(preview){ e.a=preview.a; e.b=preview.b; }
+  preview=null; e.lifted=false; e.float=null; changed();
 }
 cv.addEventListener('pointerup',endDrag); cv.addEventListener('pointercancel',endDrag);
 
-function trySnap(vid){ const v=verts.get(vid); if(!v) return;
-  const excl=new Set([vid]); for(const e of elemsAt(vid)){excl.add(e.a);excl.add(e.b);}
-  const t=hitVert(v,excl); if(!t) return;
-  // don't create two connections between the same pair of vertices through one element
-  for(const e of elems){ if(e.a===vid) e.a=t.id; if(e.b===vid) e.b=t.id; }
-  verts.delete(vid); enforceRigid(new Set([t.id])); changed();
-}
-function enforceRigid(fixed){
-  for(const e of elems){ if(e.type!=='material') continue; const len=MATLEN[e.mat];
-    let A=verts.get(e.a), B=verts.get(e.b); if(fixed.has(e.b)&&!fixed.has(e.a)){const t=A;A=B;B=t;}
-    if(fixed.has(e.a)&&fixed.has(e.b)) continue;
-    const d=Math.hypot(B.x-A.x,B.y-A.y); if(Math.abs(d-len)<0.5) continue;
-    const ux=d?(B.x-A.x)/d:1, uy=d?(B.y-A.y)/d:0; B.x=A.x+ux*len; B.y=A.y+uy*len; }
-}
 function toggleSwitch(e){
   const wasCarrying=Math.abs(e.I)>0.05 && state.litCount>0;
   e.closed=!e.closed; changed();
   if(!e.closed && wasCarrying && state.litCount===0){ chal.swoff=true; renderChal(); }
 }
+/* a quarter turn: the part moves to the nearest free space that points the next way round */
+function turnElem(e){
+  const A=verts.get(e.a), B=verts.get(e.b), [dx,dy]=dirOf(e), nd=[-dy,dx];
+  const s=bestSlot((A.x+B.x)/2,(A.y+B.y)/2,[nd],e.id); if(!s){ toast('There is no room to turn it here. Move it first.'); return; }
+  e.a=s.a; e.b=s.b; changed();
+}
 
 /* ---------- Selection toolbar ---------- */
-const tb=document.getElementById('toolbar'), selLbl=document.getElementById('selLbl'), bT=document.getElementById('btnToggle'), bS=document.getElementById('btnSplit'), bD=document.getElementById('btnDelete');
+const tb=document.getElementById('toolbar'), selLbl=document.getElementById('selLbl'), bT=document.getElementById('btnToggle'), bR=document.getElementById('btnTurn'), bD=document.getElementById('btnDelete');
 function select(s){ sel=s; if(!s){tb.hidden=true; return;}
-  tb.hidden=false;
-  if(s.kind==='elem'){ const e=elems.find(x=>x.id===s.id); selLbl.textContent=elName(e); bS.hidden=true; bD.hidden=false;
-    bT.hidden=e.type!=='switch'; if(e.type==='switch') bT.textContent=e.closed?'Open switch':'Close switch'; }
-  else { selLbl.textContent='Joined ends'; bT.hidden=true; bD.hidden=true; bS.hidden=false; }
-}
-bT.addEventListener('click',()=>{ const e=elems.find(x=>x.id===sel.id); if(e){toggleSwitch(e); select(sel);} });
-bD.addEventListener('click',()=>{ if(sel&&sel.kind==='elem') delElem(sel.id); select(null); });
-bS.addEventListener('click',()=>{ if(sel&&sel.kind==='vert') split(sel.id); select(null); });
-function delElem(id){ const e=elems.find(x=>x.id===id); if(!e) return; elems=elems.filter(x=>x!==e);
-  for(const v of [e.a,e.b]) if(!degree(v)) verts.delete(v); changed(); }
-function split(vid){ const v=verts.get(vid), list=elemsAt(vid); list.slice(1).forEach((e,i)=>{ const o=verts.get(e.a===vid?e.b:e.a); const d=Math.hypot(o.x-v.x,o.y-v.y)||1;
-    const nv=newVert(v.x+(o.x-v.x)/d*24, v.y+(o.y-v.y)/d*24); if(e.a===vid) e.a=nv.id; else e.b=nv.id; }); changed(); }
-document.addEventListener('keydown',ev=>{ if((ev.key==='Delete'||ev.key==='Backspace')&&sel&&sel.kind==='elem'&&document.activeElement===document.body){ delElem(sel.id); select(null);} });
+  const e=elems.find(x=>x.id===s.id); if(!e){sel=null; tb.hidden=true; return;}
+  tb.hidden=false; selLbl.textContent=elName(e);
+  bT.hidden=e.type!=='switch'; if(e.type==='switch') bT.textContent=e.closed?'Open switch':'Close switch'; }
+bT.addEventListener('click',()=>{ const e=sel&&elems.find(x=>x.id===sel.id); if(e){toggleSwitch(e); select(sel);} });
+bR.addEventListener('click',()=>{ const e=sel&&elems.find(x=>x.id===sel.id); if(e){turnElem(e); select(sel);} });
+bD.addEventListener('click',()=>{ if(sel) delElem(sel.id); select(null); });
+function delElem(id){ elems=elems.filter(x=>x.id!==id); changed(); }
+
+// Delete or Backspace removes the selected part (same as the toolbar's Delete button).
+document.addEventListener('keydown',ev=>{
+  if(ev.key!=='Delete'&&ev.key!=='Backspace') return;
+  const t=ev.target;
+  if(t&&(t.isContentEditable||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||(t.tagName==='INPUT'&&!/^(checkbox|radio|button|submit|reset|range|color)$/i.test(t.type)))) return; // never while typing
+  if(!sel||tb.hidden||bD.hidden) return; // nothing selected
+  ev.preventDefault();
+  bD.click();
+});
 
 /* ---------- Toast ---------- */
 const toastEl=document.getElementById('toast'); let toastT=0;
@@ -649,20 +682,22 @@ function startTrayDrag(ev,it,btn){
   try{btn.setPointerCapture(ev.pointerId);}catch(e){}
   const mv=e=>{ if(!tdrag) return; if(!tdrag.moved&&Math.hypot(e.clientX-tdrag.x0,e.clientY-tdrag.y0)<6) return;
     if(!tdrag.moved){ tdrag.moved=true; const g=iconCanvas(it.type,it.mat); g.className='ghost'; g.style.width='110px'; g.style.height='56px'; document.body.appendChild(g); tdrag.ghost=g; }
-    tdrag.ghost.style.left=e.clientX+'px'; tdrag.ghost.style.top=e.clientY+'px'; };
+    tdrag.ghost.style.left=e.clientX+'px'; tdrag.ghost.style.top=e.clientY+'px';
+    const r=cv.getBoundingClientRect(); // show the space it will snap into
+    preview=(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)?(()=>{const p=toWorld(e); return bestSlot(p.x,p.y,[[1,0],[0,1]]);})():null; };
   const up=e=>{ btn.removeEventListener('pointermove',mv); btn.removeEventListener('pointerup',up); btn.removeEventListener('pointercancel',cancel);
-    const d=tdrag; tdrag=null; if(!d) return; if(d.ghost) d.ghost.remove();
+    const d=tdrag; tdrag=null; preview=null; if(!d) return; if(d.ghost) d.ghost.remove();
     if(!d.moved){ placeFree(it); return; }
     const r=cv.getBoundingClientRect();
     if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){ const p=toWorld(e); addElem(it.type,p.x,p.y,it.mat?{mat:it.mat}:null); } };
-  const cancel=()=>{ btn.removeEventListener('pointermove',mv); btn.removeEventListener('pointerup',up); btn.removeEventListener('pointercancel',cancel); if(tdrag&&tdrag.ghost) tdrag.ghost.remove(); tdrag=null; };
+  const cancel=()=>{ btn.removeEventListener('pointermove',mv); btn.removeEventListener('pointerup',up); btn.removeEventListener('pointercancel',cancel); if(tdrag&&tdrag.ghost) tdrag.ghost.remove(); tdrag=null; preview=null; };
   btn.addEventListener('pointermove',mv); btn.addEventListener('pointerup',up); btn.addEventListener('pointercancel',cancel);
 }
 
 /* ---------- Controls ---------- */
 document.getElementById('optElec').addEventListener('change',e=>opt.elec=e.target.checked);
 document.getElementById('optLabels').addEventListener('change',e=>opt.labels=e.target.checked);
-document.getElementById('btnClear').addEventListener('click',()=>{ elems=[]; verts.clear(); select(null); changed(); });
+document.getElementById('btnClear').addEventListener('click',()=>{ elems=[]; select(null); changed(); });
 
 /* ---------- Boot ---------- */
 readColors(); buildTray(); changed(); resize(); requestAnimationFrame(loop);
