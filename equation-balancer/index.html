@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Equation Balancer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <!--
   Equation Balancer (2026-12-09). Three levels, 8 random equations each (picked from a bank of about 18, in a random order):
     1 Simple equations   2 or 3 substances, small numbers
@@ -22,77 +22,103 @@
 -->
 <style>
 :root{
-  --bg:#eef2f7; --card:#ffffff; --ink:#17202c; --muted:#566377; --line:#d4dce8; --chip:#e8eef6;
-  --accent:#2457c5; --accent-ink:#ffffff; --accent-soft:#dfe8fb;
-  --gold:#f5b301; --star-off:#cfd6e0; --box:#fbfcfe;
-  --good:#1f8a4c; --good-bg:#dcf3e5; --bad:#c0392b; --bad-bg:#fbe1de; --warn:#9a5b00; --warn-bg:#fff0cf;
-  --hl:#ffe66b; --hl-ink:#2b2200;
-  --l1:#e3edff; --l2:#e1f5e8; --l3:#fff0d6;
-  --font:"Poppins",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --page:#dce2ff; --page-edge:#c8d2f9; --card:#fff; --ink:#14204a; --muted:#4e5a77; --line:#cfd7eb;
+  --chip:#f0f2fd; --accent:#1646db; --accent-ink:#fff; --accent-soft:#e7eeff;
+  --left:#ece8ff; --left-label:#dcd3ff; --left-ink:#33236a;
+  --right:#def7f6; --right-label:#baeeed; --right-ink:#114c56;
+  --gold:#ffbf2e; --star-off:#d4daea;
+  --good:#187444; --good-bg:#e2f5e9; --bad:#a72e2e; --bad-bg:#fbe5e5; --warn:#815000; --warn-bg:#fff1d2;
+  --l1:var(--left); --l2:var(--right); --l3:#fff1d2;
+  --shadow:0 12px 34px rgba(32,51,113,.10);
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#10151d; --card:#19212c; --ink:#eef3fa; --muted:#a3b0c2; --line:#2c3746; --chip:#222c39;
-  --accent:#7aa2ff; --accent-ink:#0b1430; --accent-soft:#1e2c4d;
-  --gold:#ffc83d; --star-off:#3a4556; --box:#141b25;
-  --good:#5fd38f; --good-bg:#16352a; --bad:#ff8a7c; --bad-bg:#3d1f1c; --warn:#ffc35c; --warn-bg:#3a2c10;
-  --hl:#f5d443; --hl-ink:#231c00;
-  --l1:#1b2a47; --l2:#183326; --l3:#3a2e14; color-scheme:dark;
-}}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --page:#11182c; --page-edge:#172442; --card:#192339; --ink:#f2f5ff; --muted:#bac7e3; --line:#405075;
+    --chip:#273557; --accent:#a6bbff; --accent-ink:#14234e; --accent-soft:#25375e;
+    --left:#29264a; --left-label:#433975; --left-ink:#eee7ff;
+    --right:#193940; --right-label:#27515a; --right-ink:#d6faf9;
+    --gold:#ffc83d; --star-off:#465474;
+    --good:#8ae1a8; --good-bg:#193e31; --bad:#ffaca7; --bad-bg:#48272c; --warn:#ffcf7a; --warn-bg:#43351f;
+    --l3:#40341f; --shadow:0 12px 34px rgba(0,0,0,.22); color-scheme:dark;
+  }
+}
 :root[data-theme="dark"]{
-  --bg:#10151d; --card:#19212c; --ink:#eef3fa; --muted:#a3b0c2; --line:#2c3746; --chip:#222c39;
-  --accent:#7aa2ff; --accent-ink:#0b1430; --accent-soft:#1e2c4d;
-  --gold:#ffc83d; --star-off:#3a4556; --box:#141b25;
-  --good:#5fd38f; --good-bg:#16352a; --bad:#ff8a7c; --bad-bg:#3d1f1c; --warn:#ffc35c; --warn-bg:#3a2c10;
-  --hl:#f5d443; --hl-ink:#231c00;
-  --l1:#1b2a47; --l2:#183326; --l3:#3a2e14; color-scheme:dark;
+  --page:#11182c; --page-edge:#172442; --card:#192339; --ink:#f2f5ff; --muted:#bac7e3; --line:#405075;
+  --chip:#273557; --accent:#a6bbff; --accent-ink:#14234e; --accent-soft:#25375e;
+  --left:#29264a; --left-label:#433975; --left-ink:#eee7ff;
+  --right:#193940; --right-label:#27515a; --right-ink:#d6faf9;
+  --gold:#ffc83d; --star-off:#465474;
+  --good:#8ae1a8; --good-bg:#193e31; --bad:#ffaca7; --bad-bg:#48272c; --warn:#ffcf7a; --warn-bg:#43351f;
+  --l3:#40341f; --shadow:0 12px 34px rgba(0,0,0,.22); color-scheme:dark;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--font);font-weight:700;font-size:16px;line-height:1.45}
-.wrap{max-width:min(1500px,100%);margin:0 auto;padding:10px 12px 24px;display:flex;flex-direction:column;gap:10px}
-header{display:flex;align-items:center;gap:10px}
-header .grow{flex:1;min-width:0}
-header h1{margin:0;font-size:clamp(20px,2.6vw,32px);font-weight:800;line-height:1.15}
-header .series{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:800}
-.iconbtn{flex:none;width:42px;height:42px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center}
-.iconbtn svg{width:22px;height:22px}
-button{font:inherit}
-button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-mark{background:var(--hl);color:var(--hl-ink);padding:0 .25em;border-radius:4px;font-weight:800}
-.bigidea{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-size:15px;display:flex;gap:10px;align-items:flex-start}
-.bigidea .tag{flex:none;font-size:11px;letter-spacing:.12em;text-transform:uppercase;background:var(--ink);color:var(--bg);border-radius:6px;padding:3px 7px;margin-top:2px}
+body{background:linear-gradient(145deg,var(--page),var(--page-edge));color:var(--ink);font:600 16px/1.45 var(--font)}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.wrap{
+  width:min(1440px,calc(100% - clamp(16px,6vw,96px)));margin:clamp(8px,1.4vw,18px) auto;
+  padding:clamp(14px,1.8vw,28px) clamp(14px,2.4vw,36px);border-radius:18px;background:var(--card);box-shadow:var(--shadow);
+  display:flex;flex-direction:column;gap:clamp(10px,1.25vw,18px);
+}
+header{display:flex;align-items:center;gap:12px;justify-content:space-between}
+header .grow{min-width:0}
+header .series{display:block;font-size:clamp(13px,1.2vw,17px);font-weight:800}
+header h1{margin:2px 0 0;font-size:clamp(28px,4vw,55px);font-weight:800;letter-spacing:-.045em;line-height:1.08}
+.iconbtn{
+  flex:none;width:46px;height:46px;border-radius:12px;border:1px solid var(--line);
+  background:var(--chip);color:var(--ink);cursor:pointer;display:grid;place-items:center;
+}
+.iconbtn svg{width:24px;height:24px}
+.bigidea{
+  background:var(--accent-soft);border-radius:14px;padding:10px 14px;
+  display:flex;gap:12px;align-items:baseline;font-size:clamp(14px,1.4vw,19px);
+}
+.bigidea .tag{
+  flex:none;border-radius:9px;padding:4px 9px;background:var(--card);color:var(--accent);font-weight:800;
+}
 .note{font-size:14px;background:var(--accent-soft);border-radius:10px;padding:6px 12px}
 body.compact header,body.compact .bigidea{display:none}
-body.compact .game{min-height:0}
-
-.card{background:var(--card);border:2px solid var(--line);border-radius:14px}
-.game{padding:14px;min-height:420px}
+body.compact .wrap{width:100%;margin:0;border-radius:0;box-shadow:none}
 h2{margin:0;font-weight:800}
-.btn{font-weight:800;font-size:16px;letter-spacing:.04em;text-transform:uppercase;border:0;border-radius:10px;padding:10px 22px;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
-.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn,.ghostbtn{
+  font-weight:800;border:1px solid transparent;border-radius:11px;padding:9px 16px;
+  cursor:pointer;transition:filter .15s ease,box-shadow .15s ease;
+}
+.btn{min-height:46px;padding-inline:clamp(22px,3vw,44px);background:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
 .btn.soft{background:var(--chip);color:var(--ink)}
-.btn.go{background:var(--good);color:#fff}
-.ghostbtn{font-weight:700;font-size:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:5px 12px;cursor:pointer}
+.btn.go{background:var(--good);color:var(--card)}
+.ghostbtn{font-size:14px;border-color:var(--accent);background:var(--card);color:var(--accent)}
+.btn:hover:not(:disabled),.ghostbtn:hover{filter:brightness(.92)}
 
 /* Level menu */
-.menuhead{text-align:center;margin:4px 0 14px}
-.menuhead h2{font-size:clamp(24px,3vw,34px)}
-.menuhead p{margin:4px 0 0;color:var(--muted);font-weight:600}
-.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:900px;margin:0 auto}
+.menuhead{text-align:center;margin:12px 0 20px}
+.menuhead h2{font-size:clamp(24px,3vw,38px);letter-spacing:-.035em}
+.menuhead p{margin:5px 0 0;color:var(--muted)}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:920px;margin:0 auto}
 @media (max-width:640px){.levels{grid-template-columns:minmax(0,1fr)}}
-.lvl{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 10px 12px;border:2px solid var(--line);border-radius:16px;cursor:pointer;color:var(--ink);text-align:center;transition:transform .12s, box-shadow .12s}
-.lvl:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 6px 16px rgba(0,0,0,.12)}
+.lvl{
+  position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:16px 10px;border:1px solid var(--line);border-radius:16px;
+  cursor:pointer;color:var(--ink);text-align:center;transition:transform .15s,box-shadow .15s;
+}
+.lvl:hover:not(:disabled){transform:translateY(-3px);box-shadow:var(--shadow)}
 .lvl[data-l="0"]{background:var(--l1)} .lvl[data-l="1"]{background:var(--l2)} .lvl[data-l="2"]{background:var(--l3)}
 .lvl svg.icon{width:min(140px,80%);height:auto;aspect-ratio:3/2}
-.lvl .num{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.lvl .num{font-size:13px;color:var(--muted);font-weight:800}
 .lvl .name{font-size:clamp(15px,1.6vw,19px);font-weight:800;line-height:1.2}
-.lvl .starbox{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 10px;margin-top:4px}
+.lvl .starbox{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 10px;margin-top:4px}
 .lvl:disabled{cursor:not-allowed}
 .lvl:disabled > :not(.lock){opacity:.35}
-.lvl .lock{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:700;padding:10px;color:var(--ink)}
-.lvl .lock svg{width:38px;height:38px}
-.lvl .lock span{background:var(--card);border-radius:8px;padding:3px 8px;line-height:1.25}
+.lvl .lock{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:6px;font-size:13px;font-weight:700;padding:10px;color:var(--ink);
+}
+.lvl .lock svg{width:34px;height:34px}
+.lvl .lock span{background:var(--card);border-radius:8px;padding:4px 8px;line-height:1.25}
 
 /* Stars: a gray row with a gold copy on top, cut to the share earned */
 .stars{position:relative;display:inline-block;line-height:0}
@@ -102,70 +128,114 @@ h2{margin:0;font-weight:800}
 .stars .on{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap}
 .stars .on svg{fill:var(--gold);stroke:#a87400;stroke-width:.8;flex:none}
 
-/* Playing */
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:8px 12px;font-size:15px}
+/* Play screen */
+.bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;
+  background:var(--chip);border-radius:12px;padding:8px 12px;font-size:clamp(14px,1.3vw,17px);
+}
 .bar .lvname{font-weight:800}
-.bar .sp{flex:1}
-.bar .ghostbtn{border-color:transparent}
-.prompt{font-size:clamp(18px,2.2vw,26px);text-align:center;margin:14px 0 10px;text-wrap:balance}
-.boxes{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;max-width:900px;margin:0 auto}
-.side{display:flex;flex-direction:column;gap:4px;min-width:0}
-.side .cap{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:center;font-weight:800}
-.mbox{display:block;width:100%;height:auto;background:var(--box);border:2px solid var(--line);border-radius:12px}
-.bigarrow{width:clamp(34px,5vw,60px);height:auto;color:var(--accent)}
-.eq{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 12px;font-size:clamp(22px,2.6vw,32px);margin:16px auto 0;max-width:1100px}
-.term{display:inline-flex;align-items:center;gap:6px}
-.formula{font-weight:700;white-space:nowrap}
-.formula sub{font-size:.6em;line-height:0}
-.op{color:var(--muted);font-weight:800}
-.eqarrow{width:1.6em;height:auto;color:var(--ink)}
-.legend{display:flex;gap:6px 14px;flex-wrap:wrap;justify-content:center;font-size:14px;color:var(--muted);margin-top:8px}
+.prompt{font-size:clamp(24px,3vw,42px);letter-spacing:-.045em;margin:clamp(12px,1.2vw,18px) 0 0;line-height:1.15}
+.reaction-context{color:var(--muted);font-size:clamp(15px,1.6vw,21px);margin:4px 0 clamp(12px,1.3vw,18px)}
+.reaction{
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(36px,5vw,68px) minmax(0,1fr);
+  grid-template-areas:"reactants model-arrow products" "left equation-arrow right";
+  gap:clamp(10px,1.2vw,17px) clamp(4px,1vw,14px);align-items:center;
+}
+.side{border-radius:16px;min-width:0;padding:clamp(8px,1vw,14px)}
+.side.reactants{grid-area:reactants;background:var(--left);color:var(--left-ink)}
+.side.products{grid-area:products;background:var(--right);color:var(--right-ink)}
+.side .cap{
+  display:inline-block;border-radius:9px;padding:3px 10px;background:var(--left-label);
+  font-size:clamp(14px,1.5vw,20px);font-weight:800;
+}
+.side.products .cap{background:var(--right-label)}
+.mbox{display:block;width:100%;height:auto;min-height:108px;max-height:164px}
+.molecule-update{animation:molecule-update .16s ease-out}
+@keyframes molecule-update{from{opacity:.65}to{opacity:1}}
+.reaction-arrow{display:block;width:clamp(29px,4vw,52px);height:auto;justify-self:center;color:var(--ink)}
+.bigarrow{grid-area:model-arrow}
+.eqarrow{grid-area:equation-arrow}
+.eq-side{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-evenly;
+  gap:6px clamp(5px,.8vw,12px);font-size:clamp(21px,2.6vw,37px);font-weight:800;
+}
+.eq-side.reactants{grid-area:left}
+.eq-side.products{grid-area:right}
+.term-group,.term{display:inline-flex;align-items:center;gap:clamp(5px,.8vw,12px)}
+.formula{white-space:nowrap}
+.formula sub{font-size:.62em;line-height:0}
+.legend{
+  display:flex;gap:6px 14px;flex-wrap:wrap;font-size:14px;color:var(--muted);
+  grid-area:legend;
+}
 .legend span{display:flex;align-items:center;gap:5px}
-.dot{display:inline-block;width:.95em;height:.95em;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.35)}
+.dot{display:inline-block;width:1em;height:1em;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.35)}
 
-/* Number spinners */
-.spin{display:inline-flex;align-items:center;gap:3px}
-.spin input{width:2.1em;font:inherit;font-size:.95em;font-weight:800;text-align:center;border:2px solid var(--line);border-radius:8px;padding:2px 0;background:var(--card);color:var(--ink)}
-.spin button{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:var(--chip);color:var(--ink);font-size:18px;font-weight:800;cursor:pointer;line-height:1;padding:0}
-.spin button:disabled{opacity:.4;cursor:default}
+/* Compact, joined coefficient controls */
+.spin{display:inline-grid;grid-template-columns:repeat(3,clamp(32px,3.3vw,47px));align-items:stretch}
+.spin input,.spin button{height:clamp(40px,3.5vw,48px);font-weight:800;line-height:1}
+.spin input{
+  width:100%;min-width:0;text-align:center;border:1px solid var(--accent);border-radius:0;
+  padding:0;background:var(--card);color:var(--ink);font-size:clamp(17px,2vw,24px);
+}
+.spin button{border:0;border-radius:9px 0 0 9px;background:var(--accent);color:var(--accent-ink);font-size:clamp(22px,2.1vw,28px);cursor:pointer;padding:0}
+.spin button:last-child{border-radius:0 9px 9px 0}
+.spin button:hover:not(:disabled){filter:brightness(.9)}
+.spin button:disabled{background:var(--chip);color:var(--muted);cursor:default}
+.spin :focus-visible{z-index:1}
 .spin.ans input{border-color:var(--good);background:var(--good-bg)}
 
-/* Atom count (after a wrong try) */
-.tally{margin:14px auto 0;border-collapse:separate;border-spacing:0;font-size:17px;background:var(--card);border:2px solid var(--line);border-radius:12px;overflow:hidden}
-.tally caption{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800;padding-bottom:4px}
-.tally th,.tally td{padding:5px 14px;text-align:center}
-.tally thead th{background:var(--chip);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+/* Check, feedback and atom count */
+#play{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 14px;
+  grid-template-areas:"status status" "prompt prompt" "context context" "board board" "legend actions" "feedback feedback" "tally tally";
+}
+#play .bar{grid-area:status}
+#prompt{grid-area:prompt}
+#reactionContext{grid-area:context}
+#board{grid-area:board;margin-bottom:clamp(10px,1.25vw,18px)}
+#play .actions{grid-area:actions;justify-content:flex-end;margin:0}
+#play .actions .btn{min-width:clamp(126px,19vw,255px);font-size:clamp(17px,2vw,24px)}
+#fb{grid-area:feedback}
+#tallyBox{grid-area:tally}
+.tally{margin:14px auto 0;border-collapse:separate;border-spacing:0;font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tally caption{font-size:14px;color:var(--muted);font-weight:800;padding-bottom:4px}
+.tally th,.tally td{padding:5px clamp(6px,1.4vw,14px);text-align:center}
+.tally thead th{background:var(--chip);font-size:13px}
 .tally tbody tr + tr td,.tally tbody tr + tr th{border-top:1px solid var(--line)}
 .tally th[scope=row]{text-align:left}
 .tally td.same{color:var(--good)} .tally td.diff{color:var(--bad);font-weight:800}
-
-/* Feedback */
-.fb{margin:14px auto 0;max-width:760px;border-radius:12px;padding:0 14px;font-size:16px;line-height:1.4}
+.fb{margin:14px 0 0;border-radius:12px;padding:10px 14px;font-size:16px;line-height:1.4}
 .fb:empty{display:none}
-.fb.ok{background:var(--good-bg);border:2px solid var(--good);padding:10px 14px}
-.fb.try{background:var(--warn-bg);border:2px solid var(--warn);padding:10px 14px}
-.fb.show{background:var(--bad-bg);border:2px solid var(--bad);padding:10px 14px}
+.fb.ok{background:var(--good-bg);border:1px solid var(--good)}
+.fb.try{background:var(--warn-bg);border:1px solid var(--warn)}
+.fb.show{background:var(--bad-bg);border:1px solid var(--bad)}
 .fb b{display:block;font-size:19px;font-weight:800}
-.fb .why{font-weight:600}
 .actions{display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}
 
 /* Level done */
-.donecard{max-width:520px;margin:20px auto;text-align:center;padding:22px;border-radius:16px;background:var(--accent-soft);display:flex;flex-direction:column;gap:10px;align-items:center}
+.donecard{max-width:520px;margin:12px auto;text-align:center;padding:22px;border-radius:16px;background:var(--accent-soft);display:flex;flex-direction:column;gap:10px;align-items:center}
 .donecard h2{font-size:30px}
 .donecard p{margin:0;font-size:17px}
-.donecard .msg{font-weight:600}
 
-/* Help */
-details.help{padding:0}
-details.help summary{list-style:none;cursor:pointer;padding:12px 16px;font-size:15px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;display:flex;align-items:center;gap:8px}
-details.help summary::-webkit-details-marker{display:none}
-details.help summary::before{content:"";width:9px;height:9px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
-details.help[open] summary::before{transform:rotate(45deg)}
-details.help .body{padding:0 18px 14px;font-size:16px;font-weight:500}
-details.help li{margin:4px 0}
-details.help strong{font-weight:800}
-@media (max-width:620px){.boxes{grid-template-columns:minmax(0,1fr)} .bigarrow{transform:rotate(90deg);justify-self:center}}
-@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:700px){
+  .reaction{
+    grid-template-columns:minmax(0,1fr);row-gap:8px;
+    grid-template-areas:"reactants" "left" "equation-arrow" "products" "right";
+  }
+  .bigarrow{display:none}
+  .eqarrow{transform:rotate(90deg)}
+  .mbox{max-height:124px}
+}
+@media (max-width:400px){
+  .bigidea{flex-direction:column;align-items:flex-start;gap:6px}
+  #play{grid-template-areas:"status status" "prompt prompt" "context context" "board board" "legend legend" "actions actions" "feedback feedback" "tally tally"}
+  #play .actions{margin-top:12px}
+  #play .actions .btn{width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
 </style>
 <script>
 /* light/dark before the page paints: ?theme=light|dark (the class website), then this viewer's own choice, then the device */
@@ -183,11 +253,11 @@ details.help strong{font-weight:800}
   </header>
 
   <div class="bigidea"><span class="tag">Big idea</span>
-    <div>In a chemical reaction, atoms are <mark>rearranged</mark>. They are never made or destroyed. A <mark>balanced</mark> equation has the same number of each kind of atom on both sides.</div>
+    <div>Atoms are rearranged in a reaction. A <strong>balanced equation</strong> has the same number of each kind of atom on both sides.</div>
   </div>
   <div class="note" id="note" hidden></div>
 
-  <main class="game card" id="game">
+  <main id="game">
     <section id="menu">
       <div class="menuhead">
         <h2>Choose your level</h2>
@@ -201,11 +271,12 @@ details.help strong{font-weight:800}
         <span class="lvname" id="barLevel"></span>
         <span id="barCount"></span>
         <span id="barScore"></span>
-        <span class="sp"></span>
         <button class="ghostbtn" id="quit" type="button">Back to levels</button>
       </div>
-      <h2 class="prompt" id="prompt"></h2>
+      <h2 class="prompt" id="prompt">Balance the equation.</h2>
+      <p class="reaction-context" id="reactionContext"></p>
       <div id="board"></div>
+      <div class="legend" id="legend"></div>
       <div class="fb" id="fb" role="status" aria-live="polite"></div>
       <div id="tallyBox"></div>
       <div class="actions">
@@ -229,29 +300,6 @@ details.help strong{font-weight:800}
     </section>
   </main>
 
-  <details class="card help" id="howTo" open>
-    <summary>How to use this simulation</summary>
-    <div class="body"><ol>
-      <li>Pick a <strong>level</strong>. Start with Level 1. The other levels open when you earn <strong>4 stars</strong> on the level before them.</li>
-      <li>Look at the equation. Use the <strong>+</strong> and <strong>−</strong> buttons in front of each substance to change how many molecules there are (you can also type a number).</li>
-      <li>Watch the two boxes. The left box shows the <strong>reactants</strong> and the right box shows the <strong>products</strong>. Count the atoms of each color on both sides.</li>
-      <li>Press <strong>Check</strong>. The equation must be <strong>balanced</strong> and use the <strong>smallest whole numbers</strong>. Right the first time = <strong>2 points</strong>. Right the second time = <strong>1 point</strong>.</li>
-      <li>After a wrong try, an <strong>atom count</strong> table shows which atoms don't match yet. Wrong twice and the answer is shown.</li>
-      <li>Each level has <strong>8 equations</strong>. Your points turn into stars at the end (up to 5). Press <strong>Play again</strong> for new equations. Only your best score counts.</li>
-    </ol></div>
-  </details>
-  <details class="card help">
-    <summary>Reaction words</summary>
-    <div class="body"><ul>
-      <li><strong>Reactants</strong>: the substances you start with. They are on the left side of the arrow.</li>
-      <li><strong>Products</strong>: the new substances that form. They are on the right side of the arrow.</li>
-      <li><strong>Subscript</strong>: the small number after an element, like the 2 in H<sub>2</sub>O. It tells how many of that atom are in one molecule. Never change a subscript: that would make a different substance.</li>
-      <li><strong>Coefficient</strong>: the big number in front of a substance, like the 2 in 2 H<sub>2</sub>O. It tells how many molecules there are. This is the number you change to balance an equation.</li>
-      <li><strong>Balanced</strong>: each kind of atom has the same count on both sides. This shows the <strong>law of conservation of mass</strong>: atoms are only rearranged, so the mass stays the same.</li>
-      <li><strong>Smallest whole numbers</strong>: 4 H<sub>2</sub> + 2 O<sub>2</sub> → 4 H<sub>2</sub>O is balanced, but every number can be divided by 2. The answer is 2 H<sub>2</sub> + O<sub>2</sub> → 2 H<sub>2</sub>O.</li>
-      <li>A coefficient of <strong>1</strong> is usually not written, but in this game you always see it.</li>
-    </ul></div>
-  </details>
 </div>
 
 <script>
@@ -383,10 +431,11 @@ function judge(eq,coefs){
 const NS="http://www.w3.org/2000/svg";
 function svgEl(tag,attrs){const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); return e;}
 let gradN=0;
-const BOX_W=320, BOX_H=200;
+const BOX_W=480, BOX_H=176;
 function moleculeBox(list){
   const id='m'+(++gradN), s=svgEl('svg',{viewBox:'0 0 '+BOX_W+' '+BOX_H,class:'mbox',role:'img'});
   const defs=svgEl('defs',{}); s.appendChild(defs);
+  let layer=svgEl('g',{}); s.appendChild(layer);
   const made={};
   function grad(sym){
     if(made[sym]) return made[sym];
@@ -396,38 +445,67 @@ function moleculeBox(list){
     g.appendChild(svgEl('stop',{offset:'100%','stop-color':colorOf(sym)}));
     defs.appendChild(g); return made[sym]='url(#'+id+sym+')';
   }
-  const layer=svgEl('g',{}); s.appendChild(layer);
   /* one molecule centered at x, y that fits in a square of side size: the other atoms first, hydrogens on the outside */
-  function molecule(f,x,y,size){
+  function molecule(layer,f,x,y,size){
     const a=atomsOf(f), list=[];
     Object.keys(a).filter(k=>k!=='H').sort((p,q)=>a[p]-a[q]).forEach(k=>{for(let i=0;i<a[k];i++) list.push(k);});
     for(let i=0;i<(a.H||0);i++) list.push('H');
     const n=list.length, big=k=>k==='H'?0.72:1;
     const r=Math.min(size/2/(1.0*Math.sqrt(Math.max(n-1,0))+1.15), size/4.2);
-    const pos=list.map((k,m)=>{const d=m===0?0:r*1.0*Math.sqrt(m), t=m*2.39996; return [x+d*Math.cos(t),y+d*Math.sin(t),k];});
+    let pos;
+    if(n===2){
+      const offset=r*.42*(big(list[0])+big(list[1]));
+      pos=[[x-offset,y,list[0]],[x+offset,y,list[1]]];
+    } else if(f==='H2O'){
+      pos=[[x,y-r*.30,'O'],[x-r*.91,y+r*.68,'H'],[x+r*.91,y+r*.68,'H']];
+    } else {
+      pos=list.map((k,m)=>{
+        const d=r*Math.sqrt(m), t=m*2.39996;
+        return [x+d*Math.cos(t),y+d*Math.sin(t),k];
+      });
+    }
     for(let m=n-1;m>=0;m--){ const [px,py,k]=pos[m];
       layer.appendChild(svgEl('circle',{cx:px.toFixed(1),cy:py.toFixed(1),r:(r*big(k)).toFixed(1),fill:grad(k),stroke:'rgba(0,0,0,.45)','stroke-width':0.9})); }
   }
-  function draw(coefs){
-    while(layer.firstChild) layer.removeChild(layer.firstChild);
+  function draw(coefs,animate=false){
+    const nextLayer=svgEl('g',animate?{class:'molecule-update'}:{});
     const k=list.length, colW=BOX_W/k;
-    let parts=[];
+    const parts=[];
     list.forEach((f,i)=>{
       const c=Math.max(0,coefs[i]||0); if(!c) return;
       const cols=c<=4?1:c<=8?2:3, rows=Math.ceil(c/cols);
-      const cell=Math.min(colW/cols, (BOX_H-12)/rows, 80);
+      const cell=Math.min(colW/cols, (BOX_H-12)/rows, 143);
       const x0=colW*i+colW/2-cell*cols/2, y0=(BOX_H-cell*rows)/2;
-      for(let m=0;m<c;m++){ const cx=x0+cell*(m%cols)+cell/2, cy=y0+cell*Math.floor(m/cols)+cell/2; molecule(f,cx,cy,cell*0.9); }
+      for(let m=0;m<c;m++){ const cx=x0+cell*(m%cols)+cell/2, cy=y0+cell*Math.floor(m/cols)+cell/2; molecule(nextLayer,f,cx,cy,cell*0.9); }
       parts.push(c+' '+f);
     });
+    layer.replaceWith(nextLayer);
+    layer=nextLayer;
     s.setAttribute('aria-label',parts.length?parts.join(', '):'empty');
   }
   return {el:s,draw};
 }
-function legendFor(eq){
-  const d=el('div','legend');
-  elementsOf(eq).forEach(sym=>{const sp=el('span'); const dt=el('span','dot'); dt.style.background=colorOf(sym); sp.append(dt,document.createTextNode(sym+' = '+nameOfEl(sym))); d.appendChild(sp);});
-  return d;
+function drawLegend(eq){
+  const entries=elementsOf(eq).map(sym=>{
+    const entry=el('span'), dot=el('span','dot');
+    dot.style.background=colorOf(sym);
+    entry.append(dot,document.createTextNode(sym+' = '+nameOfEl(sym)));
+    return entry;
+  });
+  $('legend').replaceChildren(...entries);
+}
+
+function reactionArrow(isEquation){
+  const arrow=svgEl('svg',{
+    viewBox:'0 0 52 32',
+    class:'reaction-arrow '+(isEquation?'eqarrow':'bigarrow'),
+    ...(isEquation?{role:'img','aria-label':'yields'}:{'aria-hidden':'true'})
+  });
+  arrow.appendChild(svgEl('path',{
+    d:'M4 16h42M34 5l12 11-12 11',fill:'none',stroke:'currentColor',
+    'stroke-width':5.5,'stroke-linecap':'round','stroke-linejoin':'round'
+  }));
+  return arrow;
 }
 
 /* A number with − and + buttons. Typing works too. */
@@ -468,30 +546,47 @@ const countWords=(c,els)=>listWords(els.map(s=>c[s]+' '+s));
 
 /* ---------- One challenge ---------- */
 function challenge(line){
-  const eq=parseEq(line), n=eq.left.length, all=eq.left.concat(eq.right);
-  let spins=[], lbox, rbox;
+  const eq=parseEq(line), n=eq.left.length;
+  const spins=[];
+  let lbox, rbox;
   const coefs=()=>spins.map(s=>s.get());
+  const drawLeft=animate=>lbox.draw(coefs().slice(0,n),animate);
+  const drawRight=animate=>rbox.draw(coefs().slice(n),animate);
+
+  function equationSide(formulas,side,draw,changed){
+    const row=el('div','eq-side '+side);
+    formulas.forEach((f,i)=>{
+      const group=el('span','term-group');
+      if(i>0) group.appendChild(el('span','op','+'));
+      const sp=spinner({min:0,max:15,val:1,label:'number of '+f,onChange:()=>{
+        draw(true);
+        changed();
+      }});
+      spins.push(sp);
+      const term=el('span','term');
+      term.append(sp.el,formulaEl(f));
+      group.appendChild(term);
+      row.appendChild(group);
+    });
+    return row;
+  }
   return {
-    prompt:'Balance the equation. '+eq.what,
     eq,
     build(board,changed){
-      const boxes=el('div','boxes');
-      const sideL=el('div','side'), sideR=el('div','side');
+      const reaction=el('div','reaction');
+      const sideL=el('div','side reactants'), sideR=el('div','side products');
       lbox=moleculeBox(eq.left); rbox=moleculeBox(eq.right);
-      sideL.append(el('div','cap','Reactants'),lbox.el); sideR.append(el('div','cap','Products'),rbox.el);
-      const arrow=svgEl('svg',{viewBox:'0 0 60 30',class:'bigarrow','aria-hidden':'true'});
-      arrow.appendChild(svgEl('path',{d:'M2 15h44M36 4l14 11-14 11',fill:'none',stroke:'currentColor','stroke-width':6,'stroke-linecap':'round','stroke-linejoin':'round'}));
-      boxes.append(sideL,arrow,sideR);
-      const row=el('div','eq');
-      const redraw=()=>{const c=coefs(); lbox.draw(c.slice(0,n)); rbox.draw(c.slice(n)); changed();};
-      all.forEach((f,i)=>{
-        if(i===n){ const ar=svgEl('svg',{viewBox:'0 0 40 20',class:'eqarrow',role:'img','aria-label':'makes'}); ar.appendChild(svgEl('path',{d:'M2 10h30M24 3l9 7-9 7',fill:'none',stroke:'currentColor','stroke-width':3.5,'stroke-linecap':'round','stroke-linejoin':'round'})); row.appendChild(ar); }
-        else if(i>0) row.appendChild(el('span','op','+'));
-        const sp=spinner({min:0,max:15,val:1,label:'number of '+f,onChange:redraw}); spins.push(sp);
-        const t=el('span','term'); t.append(sp.el,formulaEl(f)); row.appendChild(t);
-      });
-      board.append(boxes,row,legendFor(eq));
-      redraw();
+      sideL.append(el('div','cap','Reactants'),lbox.el);
+      sideR.append(el('div','cap','Products'),rbox.el);
+      reaction.append(
+        sideL,reactionArrow(false),sideR,
+        equationSide(eq.left,'reactants',drawLeft,changed),reactionArrow(true),
+        equationSide(eq.right,'products',drawRight,changed)
+      );
+      board.appendChild(reaction);
+      drawLeft(false);
+      drawRight(false);
+      drawLegend(eq);
     },
     ready:()=>true,
     judge:()=>judge(eq,coefs()),
@@ -502,7 +597,7 @@ function challenge(line){
       if(!j.simplest) return {msg:'Balanced, but not the smallest whole numbers. Every number can be divided by '+j.g+'.',tally:j};
       return true;
     },
-    reveal(){ spins.forEach((s,i)=>{s.set(eq.answer[i]); s.mark();}); const c=eq.answer; lbox.draw(c.slice(0,n)); rbox.draw(c.slice(n)); },
+    reveal(){ spins.forEach((s,i)=>{s.set(eq.answer[i]); s.mark();}); drawLeft(true); drawRight(true); },
     lock(){ spins.forEach(s=>s.lock()); },
     why(){ const j=judge(eq,eq.answer); return 'Each side has '+countWords(j.L,j.els)+'.'; }
   };
@@ -552,7 +647,6 @@ window.addEventListener('message',e=>{
     else best=LEVELS.map((_,i)=>Math.max(best[i],clampStars(s.best[i])));
     unlockAll=!!s.unlockAll;
     document.body.classList.toggle('compact',!!s.compact);
-    if(s.compact) $('howTo').open=false;
     document.documentElement.style.overflow='hidden';  /* the page sizes this frame to fit, so no scrollbar (one would change the width and the height) */
     tellHeight(true);
     const note=$('note'); note.textContent=typeof s.note==='string'?s.note.slice(0,200):''; note.hidden=!note.textContent;
@@ -573,8 +667,8 @@ const ICONS=[
   '<svg class="icon" viewBox="0 0 120 80"><path d="M60 10c10 14 22 22 22 40a22 22 0 0 1-44 0c0-10 6-16 10-22 2 8 6 10 8 10-2-10 0-20 4-28z" fill="#f08a24" stroke="#9a4a00" stroke-width="1.5"/><path d="M60 40c5 6 9 10 9 17a9 9 0 0 1-18 0c0-6 4-10 9-17z" fill="#f5d443"/>'+
     ball(24,62,9,'#4a4f57')+ball(16,55,5,'#f3f5f8')+ball(32,55,5,'#f3f5f8')+ball(17,70,5,'#f3f5f8')+ball(31,70,5,'#f3f5f8')+ball(96,62,8,'#e5483b')+ball(106,62,8,'#e5483b')+'</svg>',
   /* 3: a big coefficient */
-  '<svg class="icon" viewBox="0 0 120 80"><rect x="10" y="16" width="44" height="48" rx="8" fill="#fff" stroke="#55627a" stroke-width="2"/><text x="32" y="53" font-family="Poppins,sans-serif" font-size="34" font-weight="800" fill="#2457c5" text-anchor="middle">13</text>'+
-    '<text x="88" y="52" font-family="Poppins,sans-serif" font-size="26" font-weight="800" fill="#17202c" text-anchor="middle">O<tspan font-size="15" dy="6">2</tspan></text></svg>'
+  '<svg class="icon" viewBox="0 0 120 80"><rect x="10" y="16" width="44" height="48" rx="8" fill="#fff" stroke="#55627a" stroke-width="2"/><text x="32" y="53" font-family="system-ui,sans-serif" font-size="34" font-weight="800" fill="#2457c5" text-anchor="middle">13</text>'+
+    '<text x="88" y="52" font-family="system-ui,sans-serif" font-size="26" font-weight="800" fill="#17202c" text-anchor="middle">O<tspan font-size="15" dy="6">2</tspan></text></svg>'
 ];
 const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 function show(id){ ['menu','play','done'].forEach(s=>$(s).hidden=s!==id); if(framed) requestAnimationFrame(()=>tellHeight()); }
@@ -604,10 +698,10 @@ function start(lv){
 }
 function showChallenge(){
   const ch=G.list[G.i]; G.tries=0; G.done=false;
-  $('barLevel').textContent='Level '+(G.lv+1)+': '+LEVELS[G.lv].name;
+  $('barLevel').textContent='Level '+(G.lv+1)+' · '+LEVELS[G.lv].name;
   $('barCount').textContent='Equation '+(G.i+1)+' of '+G.list.length;
   $('barScore').textContent='Points: '+G.score;
-  $('prompt').textContent=ch.prompt;
+  $('reactionContext').textContent=ch.eq.what;
   const b=$('board'); b.textContent=''; $('tallyBox').textContent='';
   const fb=$('fb'); fb.textContent=''; fb.className='fb';
   ch.build(b,refresh);
