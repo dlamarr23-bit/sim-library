@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Atom Challenge</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <!--
   Atom Challenge (2026-12-09). Four levels, 8 random challenges each (new atoms every game):
     1 Name that element   counts or an atom model -> pick it on the periodic table, neutral atom or ion
@@ -22,81 +22,105 @@
 -->
 <style>
 :root{
-  --bg:#eef2f7; --card:#ffffff; --ink:#17202c; --muted:#566377; --line:#d4dce8; --chip:#e8eef6;
-  --accent:#2457c5; --accent-ink:#ffffff; --accent-soft:#dfe8fb;
-  --proton:#e0533c; --neutron:#7d8796; --electron:#2f7de1; --ring:#7f9bd1;
-  --gold:#f5b301; --star-off:#cfd6e0;
-  --good:#1f8a4c; --good-bg:#dcf3e5; --bad:#c0392b; --bad-bg:#fbe1de; --warn:#9a5b00; --warn-bg:#fff0cf;
-  --hl:#ffe66b; --hl-ink:#2b2200;
-  --l1:#e3edff; --l2:#e1f5e8; --l3:#fff0d6; --l4:#fde4ea;
-  --font:"Poppins",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --page:#dce2ff; --page-edge:#c8d2f9; --card:#fff; --ink:#14204a; --muted:#4e5a77; --line:#cfd7eb;
+  --chip:#f0f2fd; --accent:#1646db; --accent-ink:#fff; --accent-soft:#e7eeff;
+  --left:#ece8ff; --left-label:#dcd3ff; --left-ink:#33236a;
+  --right:#def7f6; --right-label:#baeeed; --right-ink:#114c56;
+  --gold:#ffbf2e; --star-off:#d4daea;
+  --good:#187444; --good-bg:#e2f5e9; --bad:#a72e2e; --bad-bg:#fbe5e5; --warn:#815000; --warn-bg:#fff1d2;
+  --l1:var(--left); --l2:var(--right); --l3:#fff1d2;
+  --shadow:0 12px 34px rgba(32,51,113,.10);
+  --proton:#d3373f; --neutron:#66788b; --electron:#0868e1; --ring:#31546c; --l4:#fce6ee;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#10151d; --card:#19212c; --ink:#eef3fa; --muted:#a3b0c2; --line:#2c3746; --chip:#222c39;
-  --accent:#7aa2ff; --accent-ink:#0b1430; --accent-soft:#1e2c4d;
-  --proton:#ff7a63; --neutron:#a5afbd; --electron:#5ea2ff; --ring:#5c78b0;
-  --gold:#ffc83d; --star-off:#3a4556;
-  --good:#5fd38f; --good-bg:#16352a; --bad:#ff8a7c; --bad-bg:#3d1f1c; --warn:#ffc35c; --warn-bg:#3a2c10;
-  --hl:#f5d443; --hl-ink:#231c00;
-  --l1:#1b2a47; --l2:#183326; --l3:#3a2e14; --l4:#3d1f2a; color-scheme:dark;
-}}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --page:#11182c; --page-edge:#172442; --card:#192339; --ink:#f2f5ff; --muted:#bac7e3; --line:#405075;
+    --chip:#273557; --accent:#a6bbff; --accent-ink:#14234e; --accent-soft:#25375e;
+    --left:#29264a; --left-label:#433975; --left-ink:#eee7ff;
+    --right:#193940; --right-label:#27515a; --right-ink:#d6faf9;
+    --gold:#ffc83d; --star-off:#465474;
+    --good:#8ae1a8; --good-bg:#193e31; --bad:#ffaca7; --bad-bg:#48272c; --warn:#ffcf7a; --warn-bg:#43351f;
+    --l3:#40341f; --l4:#3f2841; --proton:#ff7a78; --neutron:#a9b9ca; --electron:#79b7ff; --ring:#a0c9e7; --shadow:0 12px 34px rgba(0,0,0,.22); color-scheme:dark;
+  }
+}
 :root[data-theme="dark"]{
-  --bg:#10151d; --card:#19212c; --ink:#eef3fa; --muted:#a3b0c2; --line:#2c3746; --chip:#222c39;
-  --accent:#7aa2ff; --accent-ink:#0b1430; --accent-soft:#1e2c4d;
-  --proton:#ff7a63; --neutron:#a5afbd; --electron:#5ea2ff; --ring:#5c78b0;
-  --gold:#ffc83d; --star-off:#3a4556;
-  --good:#5fd38f; --good-bg:#16352a; --bad:#ff8a7c; --bad-bg:#3d1f1c; --warn:#ffc35c; --warn-bg:#3a2c10;
-  --hl:#f5d443; --hl-ink:#231c00;
-  --l1:#1b2a47; --l2:#183326; --l3:#3a2e14; --l4:#3d1f2a; color-scheme:dark;
+  --page:#11182c; --page-edge:#172442; --card:#192339; --ink:#f2f5ff; --muted:#bac7e3; --line:#405075;
+  --chip:#273557; --accent:#a6bbff; --accent-ink:#14234e; --accent-soft:#25375e;
+  --left:#29264a; --left-label:#433975; --left-ink:#eee7ff;
+  --right:#193940; --right-label:#27515a; --right-ink:#d6faf9;
+  --gold:#ffc83d; --star-off:#465474;
+  --good:#8ae1a8; --good-bg:#193e31; --bad:#ffaca7; --bad-bg:#48272c; --warn:#ffcf7a; --warn-bg:#43351f;
+  --l3:#40341f; --l4:#3f2841; --proton:#ff7a78; --neutron:#a9b9ca; --electron:#79b7ff; --ring:#a0c9e7; --shadow:0 12px 34px rgba(0,0,0,.22); color-scheme:dark;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--font);font-weight:700;font-size:16px;line-height:1.45}
-.wrap{max-width:min(1500px,100%);margin:0 auto;padding:10px 12px 24px;display:flex;flex-direction:column;gap:10px}
-header{display:flex;align-items:center;gap:10px}
-header .grow{flex:1;min-width:0}
-header h1{margin:0;font-size:clamp(20px,2.6vw,32px);font-weight:800;line-height:1.15}
-header .series{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:800}
-.iconbtn{flex:none;width:42px;height:42px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center}
-.iconbtn svg{width:22px;height:22px}
-button{font:inherit}
-button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-mark{background:var(--hl);color:var(--hl-ink);padding:0 .25em;border-radius:4px;font-weight:800}
-.bigidea{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-size:15px;display:flex;gap:10px;align-items:flex-start}
-.bigidea .tag{flex:none;font-size:11px;letter-spacing:.12em;text-transform:uppercase;background:var(--ink);color:var(--bg);border-radius:6px;padding:3px 7px;margin-top:2px}
-.pill{font-size:13px;font-weight:700;background:var(--accent-soft);color:var(--ink);border-radius:999px;padding:5px 12px}
+body{background:linear-gradient(145deg,var(--page),var(--page-edge));color:var(--ink);font:600 16px/1.45 var(--font)}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.wrap{
+  width:min(1440px,calc(100% - clamp(16px,6vw,96px)));margin:clamp(8px,1.4vw,18px) auto;
+  padding:clamp(14px,1.8vw,28px) clamp(14px,2.4vw,36px);border-radius:18px;background:var(--card);box-shadow:var(--shadow);
+  display:flex;flex-direction:column;gap:clamp(10px,1.25vw,18px);
+}
+header{display:flex;align-items:center;gap:12px;justify-content:space-between;background:var(--accent-soft);padding:10px 14px;border-radius:14px}
+header .grow{min-width:0;display:flex;align-items:center;gap:clamp(12px,2vw,28px);flex-wrap:wrap}
+header .series{display:inline-flex;align-items:center;gap:8px;font-size:clamp(13px,1.2vw,17px);font-weight:800}
+header h1{margin:0;font-size:clamp(28px,4vw,55px);font-weight:800;letter-spacing:-.045em;line-height:1.08}
+.iconbtn{
+  flex:none;width:46px;height:46px;border-radius:12px;border:1px solid var(--line);
+  background:var(--chip);color:var(--ink);cursor:pointer;display:grid;place-items:center;
+}
+.iconbtn svg{width:24px;height:24px}
+.bigidea{
+  background:var(--accent-soft);border-radius:14px;padding:10px 14px;
+  display:flex;gap:12px;align-items:baseline;font-size:clamp(14px,1.4vw,19px);
+}
+.bigidea .tag{
+  flex:none;border-radius:9px;padding:4px 9px;background:var(--card);color:var(--accent);font-weight:800;
+}
 .note{font-size:14px;background:var(--accent-soft);border-radius:10px;padding:6px 12px}
 body.compact header,body.compact .bigidea{display:none}
-body.compact .game{min-height:0}
-
-.card{background:var(--card);border:2px solid var(--line);border-radius:14px}
-.game{padding:14px;min-height:420px}
+body.compact .wrap{width:100%;margin:0;border-radius:0;box-shadow:none}
 h2{margin:0;font-weight:800}
-.btn{font-weight:800;font-size:16px;letter-spacing:.04em;text-transform:uppercase;border:0;border-radius:10px;padding:10px 22px;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
-.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn,.ghostbtn{
+  font-weight:800;border:1px solid transparent;border-radius:11px;padding:9px 16px;
+  cursor:pointer;transition:filter .15s ease,box-shadow .15s ease;
+}
+.btn{min-height:46px;padding-inline:clamp(22px,3vw,44px);background:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
 .btn.soft{background:var(--chip);color:var(--ink)}
-.btn.go{background:var(--good);color:#fff}
-.ghostbtn{font-weight:700;font-size:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:5px 12px;cursor:pointer}
+.btn.go{background:var(--good);color:var(--card)}
+.ghostbtn{font-size:14px;border-color:var(--accent);background:var(--card);color:var(--accent)}
+.btn:hover:not(:disabled),.ghostbtn:hover{filter:brightness(.92)}
 
 /* Level menu */
-.menuhead{text-align:center;margin:4px 0 14px}
-.menuhead h2{font-size:clamp(24px,3vw,34px)}
-.menuhead p{margin:4px 0 0;color:var(--muted);font-weight:600}
-.levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-@media (max-width:760px){.levels{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.lvl{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 10px 12px;border:2px solid var(--line);border-radius:16px;cursor:pointer;color:var(--ink);text-align:center;transition:transform .12s, box-shadow .12s}
-.lvl:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 6px 16px rgba(0,0,0,.12)}
+.menuhead{text-align:center;margin:12px 0 20px}
+.menuhead h2{font-size:clamp(24px,3vw,38px);letter-spacing:-.035em}
+.menuhead p{margin:5px 0 0;color:var(--muted)}
+.levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;max-width:1080px;margin:0 auto}
+@media (max-width:820px){.levels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:400px){.levels{grid-template-columns:minmax(0,1fr)}}
+.lvl{
+  position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:16px 10px;border:1px solid var(--line);border-radius:16px;
+  cursor:pointer;color:var(--ink);text-align:center;transition:transform .15s,box-shadow .15s;
+}
+.lvl:hover:not(:disabled){transform:translateY(-3px);box-shadow:var(--shadow)}
 .lvl[data-l="0"]{background:var(--l1)} .lvl[data-l="1"]{background:var(--l2)} .lvl[data-l="2"]{background:var(--l3)} .lvl[data-l="3"]{background:var(--l4)}
-.lvl svg.icon{width:min(120px,80%);height:auto;aspect-ratio:3/2}
-.lvl .num{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.lvl svg.icon{width:min(140px,80%);height:auto;aspect-ratio:3/2}
+.lvl .num{font-size:13px;color:var(--muted);font-weight:800}
 .lvl .name{font-size:clamp(15px,1.6vw,19px);font-weight:800;line-height:1.2}
-.lvl .starbox{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 10px;margin-top:4px}
+.lvl .starbox{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 10px;margin-top:4px}
 .lvl:disabled{cursor:not-allowed}
 .lvl:disabled > :not(.lock){opacity:.35}
-.lvl .lock{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:700;padding:10px;color:var(--ink)}
-.lvl .lock svg{width:38px;height:38px}
-.lvl .lock span{background:var(--card);border-radius:8px;padding:3px 8px;line-height:1.25}
+.lvl .lock{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:6px;font-size:13px;font-weight:700;padding:10px;color:var(--ink);
+}
+.lvl .lock svg{width:34px;height:34px}
+.lvl .lock span{background:var(--card);border-radius:8px;padding:4px 8px;line-height:1.25}
 
 /* Stars: a gray row with a gold copy on top, cut to the share earned */
 .stars{position:relative;display:inline-block;line-height:0}
@@ -106,94 +130,151 @@ h2{margin:0;font-weight:800}
 .stars .on{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap}
 .stars .on svg{fill:var(--gold);stroke:#a87400;stroke-width:.8;flex:none}
 
-/* Playing */
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:8px 12px;font-size:15px}
+.series .atom-icon{color:var(--accent);font-size:1.7em;line-height:1}
+
+/* Question and answer panels */
+.bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;
+  border-radius:12px;background:var(--chip);padding:8px 12px;font-size:clamp(14px,1.3vw,17px);
+}
 .bar .lvname{font-weight:800}
-.bar .sp{flex:1}
-.bar .ghostbtn{border-color:transparent}
-.prompt{font-size:clamp(18px,2.2vw,26px);text-align:center;margin:14px 0 10px;text-wrap:balance}
-.board{display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,2fr);gap:16px;align-items:center}
-.board.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-@media (max-width:700px){.board,.board.even{grid-template-columns:minmax(0,1fr)}}
-.given,.answer{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}
-.counts{display:flex;flex-direction:column;gap:10px;font-size:clamp(20px,2.4vw,28px)}
-.counts div{display:flex;align-items:center;gap:10px}
-.dot{display:inline-block;width:.75em;height:.75em;border-radius:50%;flex:none}
+.prompt{font-size:clamp(22px,2.9vw,42px);line-height:1.16;letter-spacing:-.04em;text-wrap:balance;margin:clamp(14px,1.4vw,20px) 0 12px}
+.prompt-context{margin:-6px 0 14px;color:var(--muted);font-size:clamp(15px,1.55vw,20px)}
+.board{display:grid;grid-template-columns:minmax(210px,1fr) minmax(0,2fr);gap:14px;align-items:stretch}
+.board.even{grid-template-columns:repeat(2,minmax(0,1fr))}
+.given,.answer{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-width:0}
+#given,#answer{padding:clamp(10px,1.5vw,18px);border-radius:16px}
+#given{background:var(--left);color:var(--left-ink)}
+#answer{border:1px solid var(--line);background:var(--card)}
+.counts{display:flex;flex-direction:column;gap:10px;font-size:clamp(18px,2.1vw,26px)}
+.counts div{display:flex;align-items:center;gap:8px}
+.counts b{font-weight:800}
+.dot{display:inline-block;width:.82em;height:.82em;border-radius:50%;border:1px solid rgba(0,0,0,.28);flex:none}
 .dot.p{background:var(--proton)} .dot.n{background:var(--neutron)} .dot.e{background:var(--electron)}
-.model{width:min(300px,100%);height:auto}
-.legend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:14px;color:var(--muted)}
+.model{display:block;width:min(300px,100%);height:auto}
+.legend{display:flex;gap:6px 12px;flex-wrap:wrap;justify-content:center;color:var(--muted);font-size:14px}
 .legend span{display:flex;align-items:center;gap:5px}
 
 /* Periodic table */
-.ptable{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:2px;width:100%;max-width:720px}
-.ptable button{aspect-ratio:1;min-width:0;padding:0;border:1px solid var(--line);background:var(--chip);color:var(--ink);font-size:clamp(9px,1.25vw,15px);font-weight:700;border-radius:4px;cursor:pointer;line-height:1}
+.ptable-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;max-width:760px}
+.ptable-scroll{width:100%;overflow-x:auto;padding:5px}
+.ptable{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:2px;width:100%;min-width:502px}
+.ptable button{
+  aspect-ratio:1;min-width:0;padding:0;border:1px solid var(--line);border-radius:4px;
+  background:var(--chip);color:var(--ink);font-size:clamp(10px,1.2vw,15px);
+  font-weight:800;line-height:1;cursor:pointer;
+}
+.ptable button:focus-visible,.seg button:focus-visible{z-index:1}
 .ptable button:hover:not(:disabled){background:var(--accent-soft);border-color:var(--accent)}
-.ptable button.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.ptable button.ans{background:var(--good);color:#fff;border-color:var(--good)}
-.ptable button:disabled{cursor:default}
-.picked{font-size:15px;color:var(--muted);min-height:1.4em}
-.seg{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
-.seg button{border:0;background:var(--card);color:var(--ink);padding:8px 18px;font-size:16px;font-weight:700;cursor:pointer}
-.seg button + button{border-left:2px solid var(--line)}
-.seg button.sel{background:var(--accent);color:var(--accent-ink)}
-.seg button.ans{background:var(--good);color:#fff}
+.ptable button.sel,.seg button.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.ptable button.ans,.seg button.ans{background:var(--good);color:var(--card);border-color:var(--good)}
+.ptable button:disabled,.seg button:disabled{cursor:default}
+.picked{min-height:1.4em;color:var(--muted);font-size:15px;text-align:center}
+.seg{display:inline-flex;max-width:100%;border:1px solid var(--line);border-radius:11px}
+.seg button{
+  border:0;border-radius:10px 0 0 10px;background:var(--card);color:var(--ink);
+  min-height:42px;padding:6px clamp(9px,1.5vw,18px);font-size:clamp(14px,1.6vw,16px);font-weight:800;cursor:pointer
+}
+.seg button+button{border-radius:0 10px 10px 0;border-left:1px solid var(--line)}
 
-/* Number spinners */
-.spin{display:inline-flex;align-items:center;gap:4px}
-.spin input{width:3.2em;font:inherit;font-size:22px;font-weight:800;text-align:center;border:2px solid var(--line);border-radius:8px;padding:4px 2px;background:var(--card);color:var(--ink)}
-.spin button{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:var(--chip);color:var(--ink);font-size:20px;font-weight:800;cursor:pointer;line-height:1;padding:0}
-.spin button:disabled{opacity:.4;cursor:default}
+/* Joined number controls */
+.spin{display:inline-grid;grid-template-columns:var(--spin-button,36px) var(--spin-number,48px) var(--spin-button,36px)}
+.spin input,.spin button{min-height:var(--spin-height,42px);padding:0;font-weight:800;line-height:1}
+.spin input{
+  width:100%;min-width:0;border:1px solid var(--accent);border-radius:0;
+  background:var(--card);color:var(--ink);text-align:center;font-size:18px;
+}
+.spin button{border:0;border-radius:8px 0 0 8px;background:var(--accent);color:var(--accent-ink);font-size:22px;cursor:pointer}
+.spin button:last-child{border-radius:0 8px 8px 0}
+.spin button:hover:not(:disabled){filter:brightness(.9)}
+.spin button:disabled{background:var(--chip);color:var(--muted);cursor:default}
+.spin :focus-visible{z-index:1}
 .spin.ans input{border-color:var(--good);background:var(--good-bg)}
-.ask{display:flex;align-items:center;gap:12px;font-size:clamp(18px,2vw,24px);flex-wrap:wrap;justify-content:center}
-.asklist{display:flex;flex-direction:column;gap:12px;align-items:flex-end}
-.asklist label{display:flex;align-items:center;gap:10px;font-size:20px}
+.ask{display:flex;align-items:center;gap:10px;font-size:clamp(17px,2vw,24px);flex-wrap:wrap;justify-content:center}
+.asklist{display:grid;gap:10px}
+.asklist label{display:flex;align-items:center;gap:8px;font-size:clamp(16px,1.65vw,20px)}
+.asklist .spin{margin-left:auto}
 
-/* Symbol box */
-.symwrap{display:flex;flex-direction:column;align-items:center;gap:6px}
-.sym{position:relative;width:260px;height:240px;border:3px solid var(--ink);border-radius:6px;background:var(--card)}
-.sym .tl,.sym .tr,.sym .bl{position:absolute;font-size:28px;font-weight:800;line-height:1.1}
+/* Symbol notation */
+.symwrap{width:100%;display:flex;flex-direction:column;align-items:center;gap:6px}
+.sym{
+  --spin-button:28px;--spin-number:36px;--spin-height:38px;
+  position:relative;width:min(100%,260px);height:clamp(152px,24vw,216px);
+  border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);
+}
+.sym .tl,.sym .tr,.sym .bl{position:absolute;font-size:clamp(23px,2.6vw,34px);font-weight:800;line-height:1.1}
 .sym .tl{left:8px;top:8px}
 .sym .tr{right:8px;top:8px}
-.sym .bl{left:10px;bottom:8px;color:var(--proton)}
-.sym .c{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:84px;font-weight:700;line-height:1}
-.sym .spin input{font-size:20px;width:2.6em}
-.sym .spin button{width:26px;height:26px;font-size:16px}
-.sym .spin{flex-direction:column;gap:2px}
-.sym .tl .spin,.sym .tr .spin,.sym .bl .spin{flex-direction:row}
-.sym .bl .spin input{color:var(--proton)}
-.symname{font-size:22px;color:var(--proton);font-weight:800;min-height:1.4em}
-.symkey{font-size:12px;color:var(--muted);font-weight:600;text-align:center;line-height:1.35}
+.sym .bl{left:8px;bottom:8px;color:var(--proton)}
+.sym .c{
+  position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);
+  text-align:center;font-size:clamp(56px,8vw,92px);font-weight:800;line-height:1;
+}
+.sym .spin button{font-size:18px}
+.symname{min-height:1.4em;font-size:clamp(19px,2vw,24px);font-weight:800}
+.symkey{font-size:13px;color:var(--muted);text-align:center;line-height:1.35}
 
-/* Builder */
-.builder{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
-.builder label{display:flex;align-items:center;gap:8px;font-size:18px}
+/* Build the atom model */
+.board.builder-board{grid-template-columns:minmax(0,1fr) minmax(0,2.14fr)}
+.builder-board #given{justify-content:flex-start;gap:clamp(12px,1.6vw,23px)}
+.builder-board #given .symwrap{margin:auto 0}
+.builder-board #answer{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;
+  padding:0;border:0;background:transparent;align-items:stretch;
+}
+.panel-heading{margin:0;font-size:clamp(17px,2vw,26px);text-align:center;line-height:1.2;letter-spacing:-.025em}
+.builder-board .sym{width:min(100%,260px);height:clamp(104px,15vw,184px);border:0;background:transparent;color:inherit}
+.builder-board .sym .tl,.builder-board .sym .tr,.builder-board .sym .bl{
+  color:inherit;font-size:clamp(23px,4vw,49px);
+}
+.builder-board .sym .c{font-size:clamp(63px,9vw,116px)}
+.model-panel,.controls-panel{
+  min-width:0;border-radius:16px;padding:clamp(12px,1.5vw,20px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+}
+.model-panel{background:var(--right);color:var(--right-ink);justify-content:space-between}
+.model-panel .model{width:min(100%,310px)}
+.controls-panel{border:1px solid var(--line);background:var(--card);align-items:stretch}
+.builder{display:grid;gap:clamp(8px,1.2vw,16px)}
+.builder label{display:flex;align-items:center;gap:clamp(6px,.8vw,10px);font-size:clamp(15px,1.6vw,22px);font-weight:800}
+.builder .spin{margin-left:auto;--spin-button:clamp(32px,3.3vw,47px);--spin-number:clamp(34px,4vw,54px);--spin-height:44px}
+.controls-panel .actions{margin:clamp(7px,1.3vw,18px) 0 0}
+.controls-panel .btn{width:100%;font-size:clamp(17px,2vw,23px)}
 
-/* Feedback */
-.fb{margin:14px auto 0;max-width:760px;border-radius:12px;padding:0 14px;font-size:16px;line-height:1.4}
+/* Feedback and results */
+.fb{margin:14px auto 0;max-width:850px;border-radius:12px;padding:10px 14px;font-size:16px;line-height:1.4}
 .fb:empty{display:none}
-.fb.ok{background:var(--good-bg);border:2px solid var(--good);padding:10px 14px}
-.fb.try{background:var(--warn-bg);border:2px solid var(--warn);padding:10px 14px}
-.fb.show{background:var(--bad-bg);border:2px solid var(--bad);padding:10px 14px}
+.fb.ok{background:var(--good-bg);border:1px solid var(--good)}
+.fb.try{background:var(--warn-bg);border:1px solid var(--warn)}
+.fb.show{background:var(--bad-bg);border:1px solid var(--bad)}
 .fb b{display:block;font-size:19px;font-weight:800}
-.fb .why{font-weight:600}
 .actions{display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}
-
-/* Level done */
-.donecard{max-width:520px;margin:20px auto;text-align:center;padding:22px;border-radius:16px;background:var(--accent-soft);display:flex;flex-direction:column;gap:10px;align-items:center}
+.donecard{max-width:520px;margin:12px auto;text-align:center;padding:22px;border-radius:16px;background:var(--accent-soft);display:flex;flex-direction:column;gap:10px;align-items:center}
 .donecard h2{font-size:30px}
 .donecard p{margin:0;font-size:17px}
-.donecard .msg{font-weight:600}
 
-/* Help */
-details.help{padding:0}
-details.help summary{list-style:none;cursor:pointer;padding:12px 16px;font-size:15px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;display:flex;align-items:center;gap:8px}
-details.help summary::-webkit-details-marker{display:none}
-details.help summary::before{content:"";width:9px;height:9px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
-details.help[open] summary::before{transform:rotate(45deg)}
-details.help .body{padding:0 18px 14px;font-size:16px;font-weight:500}
-details.help li{margin:4px 0}
-details.help strong{font-weight:800}
-@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:1030px){
+  .board.builder-board{grid-template-columns:minmax(0,1fr)}
+  .builder-board #given{gap:6px}
+  .builder-board .sym{height:124px}
+}
+@media (max-width:720px){
+  .board,.board.even{grid-template-columns:minmax(0,1fr)}
+  header .grow{display:grid;gap:3px}
+}
+@media (max-width:575px){
+  .builder-board #answer{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:9px}
+  .builder-board .sym{height:100px}
+  .model-panel,.controls-panel{padding:10px}
+  .model-panel .model{width:min(100%,228px)}
+  #given,#answer{padding:10px}
+  .bigidea{flex-wrap:wrap;gap:5px}
+}
+@media (max-width:465px){
+  .builder-board #answer{grid-template-columns:minmax(0,1fr)}
+  .model-panel .model{width:min(100%,176px)}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 <script>
 /* light/dark before the page paints: ?theme=light|dark (the class website), then this viewer's own choice, then the device */
@@ -204,18 +285,18 @@ details.help strong{font-weight:800}
 </head><body><div class="wrap">
   <header>
     <div class="grow">
-      <span class="series">Motion Lab · Atoms</span>
+      <span class="series"><span class="atom-icon" aria-hidden="true">⚛︎</span>Motion Lab · Atoms</span>
       <h1>Atom Challenge</h1>
     </div>
     <button class="iconbtn" id="themeBtn" type="button" aria-label="Switch light or dark mode"></button>
   </header>
 
   <div class="bigidea"><span class="tag">Big idea</span>
-    <div>Every atom is made of <mark>protons</mark>, <mark>neutrons</mark> and <mark>electrons</mark>. The number of protons decides which element it is.</div>
+    <div>The number of protons determines the element.</div>
   </div>
   <div class="note" id="note" hidden></div>
 
-  <main class="game card" id="game">
+  <main id="game">
     <section id="menu">
       <div class="menuhead">
         <h2>Choose your level</h2>
@@ -229,15 +310,17 @@ details.help strong{font-weight:800}
         <span class="lvname" id="barLevel"></span>
         <span id="barCount"></span>
         <span id="barScore"></span>
-        <span class="sp"></span>
         <button class="ghostbtn" id="quit" type="button">Back to levels</button>
       </div>
       <h2 class="prompt" id="prompt"></h2>
+      <p class="prompt-context" id="promptContext" hidden></p>
       <div class="board" id="board"><div class="given" id="given"></div><div class="answer" id="answer"></div></div>
       <div class="fb" id="fb" role="status" aria-live="polite"></div>
-      <div class="actions">
-        <button class="btn" id="check" type="button">Check</button>
-        <button class="btn go" id="next" type="button" hidden>Next</button>
+      <div id="actionSlot">
+        <div class="actions" id="playActions">
+          <button class="btn" id="check" type="button">Check</button>
+          <button class="btn go" id="next" type="button" hidden>Next</button>
+        </div>
       </div>
     </section>
 
@@ -256,28 +339,6 @@ details.help strong{font-weight:800}
     </section>
   </main>
 
-  <details class="card help" id="howTo" open>
-    <summary>How to use this simulation</summary>
-    <div class="body"><ol>
-      <li>Pick a <strong>level</strong>. Start with Level 1. The other levels open when you earn <strong>4 stars</strong> on the level before them.</li>
-      <li>Read the question at the top. Look at the atom on the left: its <strong>numbers</strong>, its <strong>model</strong>, or its <strong>symbol box</strong>.</li>
-      <li>Answer on the right. Click an element on the table, or use the <strong>+</strong> and <strong>−</strong> buttons (you can also type a number).</li>
-      <li>Press <strong>Check</strong>. Right the first time = <strong>2 points</strong>. Right the second time = <strong>1 point</strong>. Wrong twice and the answer is shown.</li>
-      <li>Each level has <strong>8 questions</strong>. Your points turn into stars at the end (up to 5).</li>
-      <li>Want more stars? Press <strong>Play again</strong>. You get new atoms every time, and only your best score counts.</li>
-    </ol></div>
-  </details>
-  <details class="card help">
-    <summary>Atom words</summary>
-    <div class="body"><ul>
-      <li><strong>Proton</strong>: a particle in the center (nucleus) with a <strong>+1</strong> charge. The number of protons is the <strong>atomic number</strong>. It decides the element.</li>
-      <li><strong>Neutron</strong>: a particle in the nucleus with <strong>no charge</strong>. Atoms of the same element can have different numbers of neutrons. These are called <strong>isotopes</strong>.</li>
-      <li><strong>Electron</strong>: a tiny particle that moves around the nucleus. It has a <strong>−1</strong> charge.</li>
-      <li><strong>Mass number</strong>: protons + neutrons. Electrons are so light that they don't count.</li>
-      <li><strong>Charge</strong>: protons − electrons. A <strong>neutral atom</strong> has the same number of protons and electrons, so its charge is 0. An <strong>ion</strong> has gained or lost electrons, so its charge is not 0.</li>
-      <li><strong>Symbol box</strong>: the mass number is at the top left, the charge at the top right, and the atomic number at the bottom left.</li>
-    </ul></div>
-  </details>
 </div>
 
 <script>
@@ -365,17 +426,20 @@ function modelView(){
     defs.appendChild(g);
   });
   s.appendChild(defs);
-  s.appendChild(svgEl('circle',{cx:150,cy:150,r:72,fill:'none',style:'stroke:var(--ring)','stroke-width':2.5,'stroke-dasharray':'6 6'}));
-  s.appendChild(svgEl('circle',{cx:150,cy:150,r:128,fill:'none',style:'stroke:var(--ring)','stroke-width':2.5,'stroke-dasharray':'6 6'}));
+  s.appendChild(svgEl('circle',{cx:150,cy:150,r:72,fill:'none',style:'stroke:var(--ring)','stroke-width':2.5}));
+  s.appendChild(svgEl('circle',{cx:150,cy:150,r:128,fill:'none',style:'stroke:var(--ring)','stroke-width':2.5}));
   const layer=svgEl('g',{}); s.appendChild(layer);
   function draw(p,n,e){
     while(layer.firstChild) layer.removeChild(layer.firstChild);
     const list=[]; let i=0,j=0;   /* protons and neutrons, mixed */
     while(i<p||j<n){ if(i<p&&(j>=n||(i+j)%2===0)){list.push('p');i++;} else {list.push('n');j++;} }
-    const pr=list.length>14?10:12;   /* spaced so the balls just touch: easy to count */
+    const fourParticles=list.length===4;
+    const pr=fourParticles?15:list.length>14?10:12;
     list.forEach((k,m)=>{
-      const r=m===0?0:pr*1.12*Math.sqrt(m), a=m*2.39996;   /* golden angle: an even, round clump */
-      layer.appendChild(svgEl('circle',{cx:150+r*Math.cos(a),cy:150+r*Math.sin(a),r:pr,fill:'url(#'+id+k+')',style:'stroke:rgba(0,0,0,.35)','stroke-width':1}));
+      const r=pr*1.12*Math.sqrt(m), a=m*2.39996;   /* golden angle: an even, round clump */
+      const x=fourParticles?(m<2?-14:14):r*Math.cos(a);
+      const y=fourParticles?(m%2===0?-14:14):r*Math.sin(a);
+      layer.appendChild(svgEl('circle',{cx:150+x,cy:150+y,r:pr,fill:'url(#'+id+k+')',style:'stroke:rgba(0,0,0,.35)','stroke-width':1}));
     });
     for(let k=0;k<e;k++){
       const inner=k<2, cnt=inner?Math.min(e,2):Math.min(e-2,8), idx=inner?k:k-2, R=inner?72:128;
@@ -402,10 +466,17 @@ function spinner(o){
   const fmt=o.fmt||(x=>String(x));
   const w=el('span','spin'), minus=el('button',null,MINUS), inp=el('input'), plus=el('button',null,'+');
   minus.type=plus.type='button'; inp.type='text'; inp.autocomplete='off'; inp.spellcheck=false;
-  minus.setAttribute('aria-label','Less'); plus.setAttribute('aria-label','More'); inp.setAttribute('aria-label',o.label||'Number');
+  const label=o.label||'Number';
+  minus.setAttribute('aria-label','Decrease '+label); plus.setAttribute('aria-label','Increase '+label);
+  inp.setAttribute('aria-label',label);
   w.append(minus,inp,plus);
   function show(){inp.value=fmt(v); minus.disabled=locked||v<=min; plus.disabled=locked||v>=max;}
-  function setV(x,quiet){v=Math.max(min,Math.min(max,x)); if(!quiet) show(); if(o.onChange) o.onChange(v);}
+  function setV(x,keepText=false){
+    v=Math.max(min,Math.min(max,x));
+    if(keepText){minus.disabled=locked||v<=min; plus.disabled=locked||v>=max;}
+    else show();
+    if(o.onChange) o.onChange(v);
+  }
   function parse(s){
     s=String(s).trim().replace(new RegExp('['+String.fromCharCode(0x2212,0x2013,0x2014)+']','g'),'-');
     const m=/^([+-]?)\s*(\d{1,3})\s*([+-]?)$/.exec(s); if(!m) return null;
@@ -436,7 +507,8 @@ function ptable(onPick){
   const lab=el('div','picked');
   function set(Z){ if(picked&&cells[picked]) cells[picked].classList.remove('sel'); picked=Z; if(cells[Z]) cells[Z].classList.add('sel');
     lab.textContent=Z?'You picked: '+sym(Z)+(nameOf(Z)?' ('+nameOf(Z).toLowerCase()+')':''):''; }
-  const w=el('div'); w.style.cssText='display:flex;flex-direction:column;align-items:center;gap:6px;width:100%'; w.append(g,lab);
+  const w=el('div','ptable-wrap'), scroll=el('div','ptable-scroll');
+  scroll.appendChild(g); w.append(scroll,lab);
   return {el:w,get:()=>picked,set,lock:()=>{locked=true; Object.values(cells).forEach(b=>b.disabled=true);},mark:Z=>{cells[Z].classList.remove('sel'); cells[Z].classList.add('ans');}};
 }
 function segmented(opts,onPick){
@@ -586,17 +658,25 @@ function chSetCounts(){   /* Level 4: a symbol box on the left, all three counts
 function chBuildModel(){   /* Level 4: a symbol box, then build the atom model with + and − */
   const a=makeAtom(pickZ(10),10); let p,n,e,mv;
   return {
-    prompt:'Build this atom: add protons, neutrons, and electrons until the model matches the symbol box.',
-    even:true,
+    prompt:'Build this atom',
+    context:'Add particles until the model matches the symbol box.',
+    builder:true,
     build(g,ans,changed){
-      g.appendChild(symbolBox({Z:a.Z,z:a.Z,mass:a.A,charge:boxCharge(a.c),key:true}).el);
+      g.append(el('h3','panel-heading','Target symbol'),symbolBox({Z:a.Z,z:a.Z,mass:a.A,charge:boxCharge(a.c),key:true}).el);
       mv=modelView(); const redraw=()=>{mv.draw(p.get(),n.get(),e.get()); changed();};
       p=spinner({min:0,max:10,label:'Protons',onChange:redraw}); n=spinner({min:0,max:12,label:'Neutrons',onChange:redraw}); e=spinner({min:0,max:10,label:'Electrons',onChange:redraw});
-      const wrap=el('div'); wrap.style.cssText='display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center';
-      const l=el('div','builder');
-      [['p','Protons',p],['n','Neutrons',n],['e','Electrons',e]].forEach(([k,t,s])=>{const r=el('label'); r.append(el('span','dot '+k),el('span',null,t),s.el); l.appendChild(r);});
-      mv.draw(0,0,0); mv.el.style.width='min(240px,100%)';
-      wrap.append(mv.el,l); ans.appendChild(wrap);
+
+      const modelPanel=el('div','model-panel'), controls=el('div','controls-panel'), particleList=el('div','builder');
+      modelPanel.append(el('h3','panel-heading','Atom model'),mv.el);
+      [['p','Protons',p],['n','Neutrons',n],['e','Electrons',e]].forEach(([k,t,s])=>{
+        const row=el('label');
+        row.append(el('span','dot '+k),el('span',null,t),s.el);
+        particleList.appendChild(row);
+      });
+      controls.appendChild(particleList);
+      mv.draw(0,0,0);
+      ans.append(modelPanel,controls);
+      return controls;
     },
     ready:()=>p.get()+n.get()+e.get()>0,
     check(){
@@ -651,7 +731,6 @@ window.addEventListener('message',e=>{
     else best=LEVELS.map((_,i)=>Math.max(best[i],clampStars(s.best[i])));
     unlockAll=!!s.unlockAll;
     document.body.classList.toggle('compact',!!s.compact);
-    if(s.compact) $('howTo').open=false;
     document.documentElement.style.overflow='hidden';  /* the page sizes this frame to fit, so no scrollbar (one would change the width and the height) */
     tellHeight(true);
     const note=$('note'); note.textContent=typeof s.note==='string'?s.note.slice(0,200):''; note.hidden=!note.textContent;
@@ -666,14 +745,14 @@ tell({simStarsReady:1});
 /* ---------- Screens ---------- */
 const ICONS=[
   /* 1: a corner of the periodic table, one cell picked */
-  '<svg class="icon" viewBox="0 0 120 80"><g font-family="Poppins,sans-serif" font-size="11" font-weight="700" text-anchor="middle">'+
+  '<svg class="icon" viewBox="0 0 120 80"><g font-family="system-ui,sans-serif" font-size="11" font-weight="700" text-anchor="middle">'+
     [['H',0,0],['He',5,0],['Li',0,1],['Be',1,1],['B',2,1],['C',3,1],['N',4,1],['O',5,1],['Na',0,2],['Mg',1,2],['Al',2,2],['Si',3,2],['P',4,2],['S',5,2]].map(([s,x,y])=>{
       const hit=s==='N'; return '<rect x="'+(6+x*18)+'" y="'+(6+y*22)+'" width="17" height="21" rx="2" fill="'+(hit?'#2457c5':'#fff')+'" stroke="#55627a"/><text x="'+(14.5+x*18)+'" y="'+(21+y*22)+'" fill="'+(hit?'#fff':'#17202c')+'">'+s+'</text>';}).join('')+'</g></svg>',
   /* 2: a + and − charge badge over a small nucleus */
   '<svg class="icon" viewBox="0 0 120 80"><circle cx="44" cy="44" r="26" fill="none" stroke="#7f9bd1" stroke-width="2" stroke-dasharray="4 4"/><circle cx="40" cy="42" r="7" fill="#e0533c"/><circle cx="49" cy="45" r="7" fill="#7d8796"/><circle cx="43" cy="51" r="7" fill="#e0533c"/><circle cx="70" cy="44" r="5" fill="#2f7de1"/>'+
-    '<rect x="74" y="8" width="40" height="26" rx="8" fill="#fff" stroke="#55627a"/><text x="86" y="27" font-family="Poppins,sans-serif" font-size="18" font-weight="800" fill="#c0392b" text-anchor="middle">+</text><text x="102" y="27" font-family="Poppins,sans-serif" font-size="18" font-weight="800" fill="#2457c5" text-anchor="middle">−</text></svg>',
+    '<rect x="74" y="8" width="40" height="26" rx="8" fill="#fff" stroke="#55627a"/><text x="86" y="27" font-family="system-ui,sans-serif" font-size="18" font-weight="800" fill="#c0392b" text-anchor="middle">+</text><text x="102" y="27" font-family="system-ui,sans-serif" font-size="18" font-weight="800" fill="#2457c5" text-anchor="middle">−</text></svg>',
   /* 3: a symbol box with a missing corner */
-  '<svg class="icon" viewBox="0 0 120 80"><rect x="35" y="4" width="50" height="72" rx="3" fill="#fff" stroke="#17202c" stroke-width="2.5"/><g font-family="Poppins,sans-serif" font-weight="800"><text x="41" y="20" font-size="12" fill="#17202c">12</text><text x="79" y="20" font-size="12" fill="#c0392b" text-anchor="end">?</text><text x="60" y="52" font-size="28" fill="#17202c" text-anchor="middle">C</text><text x="41" y="70" font-size="12" fill="#e0533c">6</text></g></svg>',
+  '<svg class="icon" viewBox="0 0 120 80"><rect x="35" y="4" width="50" height="72" rx="3" fill="#fff" stroke="#17202c" stroke-width="2.5"/><g font-family="system-ui,sans-serif" font-weight="800"><text x="41" y="20" font-size="12" fill="#17202c">12</text><text x="79" y="20" font-size="12" fill="#c0392b" text-anchor="end">?</text><text x="60" y="52" font-size="28" fill="#17202c" text-anchor="middle">C</text><text x="41" y="70" font-size="12" fill="#e0533c">6</text></g></svg>',
   /* 4: an atom being built */
   '<svg class="icon" viewBox="0 0 120 80"><circle cx="50" cy="40" r="32" fill="none" stroke="#7f9bd1" stroke-width="2" stroke-dasharray="4 4"/><circle cx="50" cy="40" r="17" fill="none" stroke="#7f9bd1" stroke-width="2" stroke-dasharray="4 4"/><circle cx="46" cy="38" r="6" fill="#e0533c"/><circle cx="54" cy="41" r="6" fill="#7d8796"/><circle cx="49" cy="46" r="6" fill="#e0533c"/><circle cx="67" cy="40" r="4.5" fill="#2f7de1"/><circle cx="18" cy="40" r="4.5" fill="#2f7de1"/>'+
     '<circle cx="100" cy="22" r="13" fill="#1f8a4c"/><path d="M100 15v14M93 22h14" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>'
@@ -707,17 +786,25 @@ function start(lv){
 }
 function showChallenge(){
   const ch=G.list[G.i]; G.tries=0; G.done=false;
-  $('barLevel').textContent='Level '+(G.lv+1)+': '+LEVELS[G.lv].name;
+  $('barLevel').textContent='Level '+(G.lv+1)+' · '+LEVELS[G.lv].name;
   $('barCount').textContent='Question '+(G.i+1)+' of '+G.list.length;
   $('barScore').textContent='Points: '+G.score;
   $('prompt').textContent=ch.prompt;
+  const context=$('promptContext');
+  context.textContent=ch.context||''; context.hidden=!ch.context;
+
+  const actions=$('playActions'), actionSlot=$('actionSlot');
+  actionSlot.appendChild(actions);
   const g=$('given'), a=$('answer'); g.textContent=''; a.textContent='';
   $('board').classList.toggle('even',!!ch.even);
+  $('board').classList.toggle('builder-board',!!ch.builder);
   const fb=$('fb'); fb.textContent=''; fb.className='fb';
-  ch.build(g,a,refresh);
+  const actionHost=ch.build(g,a,refresh);
+  if(actionHost) actionHost.appendChild(actions);
   $('check').hidden=false; $('next').hidden=true;
   refresh();
-  const first=a.querySelector('input,button'); if(first&&!matchMedia('(pointer:coarse)').matches) try{first.focus({preventScroll:true});}catch(e){}
+  const first=a.querySelector('input:not(:disabled),button:not(:disabled)');
+  if(first&&!matchMedia('(pointer:coarse)').matches) try{first.focus({preventScroll:true});}catch(e){}
 }
 function refresh(){ if(G&&!G.done) $('check').disabled=!G.list[G.i].ready(); }
 function feedback(kind,title,text){
