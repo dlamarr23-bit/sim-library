@@ -230,7 +230,7 @@ details.card ol{margin:0;padding-left:22px;display:flex;flex-direction:column;ga
         <ol>
           <li><strong>Add parts.</strong> Drag a part from the tray onto the blue workbench. It snaps into the space between two dots. You can also tap a part in the tray to drop it on the bench.</li>
           <li><strong>Connect ends.</strong> Parts that touch the <strong>same dot</strong> are connected. A <strong>dashed red circle</strong> is a loose end. Put another part on that dot to close the gap.</li>
-          <li><strong>Move or turn parts.</strong> Drag a part to a new space. A green line shows where it will land. To turn a part, tap it, then press <strong>Turn</strong>.</li>
+          <li><strong>Move or turn parts.</strong> Drag a part by its middle to move it to a new space. A green line shows where it will land. To turn a part, drag one of its ends to a different dot: the other end stays where it is. You can also tap a part, then press <strong>Turn</strong>.</li>
           <li><strong>Check the status bar.</strong> It tells you if the circuit is <strong>open</strong>, <strong>complete</strong>, or a <strong>short circuit</strong>. Blue dots show electrons moving.</li>
           <li><strong>Use the switch.</strong> Tap a switch to open or close it.</li>
           <li><strong>Test items.</strong> The <strong>test items</strong> are in the tray below the switch. Predict: conductor or insulator? Then put an item in your loop in place of one wire and watch the bulb.</li>
@@ -596,19 +596,41 @@ function hitElem(p){ for(let i=elems.length-1;i>=0;i--){ const e=elems[i], [A,B]
 let drag=null;
 cv.addEventListener('pointerdown',ev=>{
   try{window.focus();}catch(e){} // inside the Self-Check frame: let the Delete key reach this page
-  const p=toWorld(ev); const e=hitElem(p);
-  if(!e){ select(null); return; }
-  const [A,B]=posFor(e);
-  drag={id:e.id,start:p,grab:{x:p.x-(A.x+B.x)/2,y:p.y-(A.y+B.y)/2},moved:false,dir:dirOf(e)};
+  const p=toWorld(ev); const g=grabAt(p);
+  if(!g){ select(null); return; }
+  const e=g.e, [A,B]=posFor(e);
+  drag={id:e.id,start:p,grab:{x:p.x-(A.x+B.x)/2,y:p.y-(A.y+B.y)/2},moved:false,dir:dirOf(e),pivot:g.pivot};
   cv.setPointerCapture(ev.pointerId); ev.preventDefault();
 });
+/* what the pointer would pick up: a part by its middle (move it), or by one end (swing that end to another dot) */
+const END_GRAB=32;
+function grabAt(p){
+  let e=hitElem(p);
+  if(!e){ // right on a dot: the part that ends there (the top one if several do)
+    for(const v of verts.values()){ if(Math.hypot(p.x-v.x,p.y-v.y)>18) continue; const at=elemsAt(v.id); if(at.length){ e=at[at.length-1]; break; } } }
+  if(!e) return null;
+  const A=verts.get(e.a), B=verts.get(e.b), dA=Math.hypot(p.x-A.x,p.y-A.y), dB=Math.hypot(p.x-B.x,p.y-B.y);
+  if(Math.min(dA,dB)>END_GRAB) return {e,pivot:null};
+  return {e,pivot:dA<dB?{fixed:e.b,end:'a'}:{fixed:e.a,end:'b'}}; // the other end stays on its dot
+}
+/* swinging by one end: the free dot next to the fixed end that is nearest the pointer */
+function pivotSlot(e,pv,p){ const F=verts.get(pv.fixed); let best=null,bd=Infinity;
+  for(const [dx,dy] of DIRS){ const i=F.i+dx, j=F.j+dy; if(i<0||j<0||i>=GCOLS||j>=GROWS) continue;
+    const n=postAt[j][i]; if(occupied(F.id,n,e.id)) continue; const N=verts.get(n), d=Math.hypot(p.x-N.x,p.y-N.y);
+    if(d<bd){bd=d; best=n;} }
+  if(!best) return null;
+  return pv.end==='a'?{a:best,b:F.id}:{a:F.id,b:best}; } // the grabbed end keeps its side (battery + stays +)
 cv.addEventListener('pointermove',ev=>{
   const p=toWorld(ev);
-  if(!drag){ cv.style.cursor=hitElem(p)?'grab':'default'; return; }
+  if(!drag){ const g=grabAt(p); cv.style.cursor=!g?'default':(g.pivot?'crosshair':'grab'); return; }
   if(!drag.moved && Math.hypot(p.x-drag.start.x,p.y-drag.start.y)*scale<6) return;
   const e=elems.find(x=>x.id===drag.id); if(!e) return;
   if(!drag.moved){ drag.moved=true; select(null); const [dx,dy]=dirOf(e); e.float={x:0,y:0,dx,dy}; e.lifted=true; changed(); } // pick it up: it leaves the circuit
   cv.style.cursor='grabbing';
+  if(drag.pivot){ // one end stays put; the part swings to the dot the pointer is nearest
+    const s=pivotSlot(e,drag.pivot,p); if(s) preview=s;
+    if(preview){ const A=verts.get(preview.a), B=verts.get(preview.b), [dx,dy]=slotDir(preview); e.float={x:(A.x+B.x)/2,y:(A.y+B.y)/2,dx,dy}; }
+    return; }
   e.float.x=Math.max(0,Math.min(W,p.x-drag.grab.x)); e.float.y=Math.max(0,Math.min(H,p.y-drag.grab.y));
   preview=bestSlot(e.float.x,e.float.y,[drag.dir],e.id)||bestSlot(e.float.x,e.float.y,DIRS,e.id);
   if(preview){ const [dx,dy]=slotDir(preview); e.float.dx=dx; e.float.dy=dy; } // turn it to match where it will land
