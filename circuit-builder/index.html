@@ -511,6 +511,9 @@ const MAT_DRAW={
 const opt={elec:true,labels:true};
 let sel=null; // {kind:'elem', id}
 let preview=null; // {a,b}: the space a dragged part will land in
+let trayFloat=null; // a new part from the tray, drawn under the pointer while it is over the bench
+/* the way the green landing space points, so a dragged part can turn to match it */
+function slotDir(s){ const A=verts.get(s.a), B=verts.get(s.b); return [B.i-A.i,B.j-A.j]; }
 /* how a part is drawn: text upright (th), battery + end kept on its real side (mirror),
    and gs = which side faces out of the circuit (+1: local -y). Bulb glass and labels use it. */
 function viewAngle(A,B,centroid){ const ang=Math.atan2(B.y-A.y,B.x-A.x), horiz=Math.abs(B.x-A.x)>=Math.abs(B.y-A.y);
@@ -571,6 +574,7 @@ function drawScene(t){
   }
   // a part being dragged floats on top
   for(const e of elems) if(e.lifted) drawPart(e);
+  if(trayFloat) drawPart(trayFloat);
 }
 let last=performance.now();
 function loop(t){ const dt=Math.min(0.05,(t-last)/1000); last=t;
@@ -595,7 +599,7 @@ cv.addEventListener('pointerdown',ev=>{
   const p=toWorld(ev); const e=hitElem(p);
   if(!e){ select(null); return; }
   const [A,B]=posFor(e);
-  drag={id:e.id,start:p,grab:{x:p.x-(A.x+B.x)/2,y:p.y-(A.y+B.y)/2},moved:false};
+  drag={id:e.id,start:p,grab:{x:p.x-(A.x+B.x)/2,y:p.y-(A.y+B.y)/2},moved:false,dir:dirOf(e)};
   cv.setPointerCapture(ev.pointerId); ev.preventDefault();
 });
 cv.addEventListener('pointermove',ev=>{
@@ -606,7 +610,8 @@ cv.addEventListener('pointermove',ev=>{
   if(!drag.moved){ drag.moved=true; select(null); const [dx,dy]=dirOf(e); e.float={x:0,y:0,dx,dy}; e.lifted=true; changed(); } // pick it up: it leaves the circuit
   cv.style.cursor='grabbing';
   e.float.x=Math.max(0,Math.min(W,p.x-drag.grab.x)); e.float.y=Math.max(0,Math.min(H,p.y-drag.grab.y));
-  preview=bestSlot(e.float.x,e.float.y,[[e.float.dx,e.float.dy]],e.id)||bestSlot(e.float.x,e.float.y,DIRS,e.id);
+  preview=bestSlot(e.float.x,e.float.y,[drag.dir],e.id)||bestSlot(e.float.x,e.float.y,DIRS,e.id);
+  if(preview){ const [dx,dy]=slotDir(preview); e.float.dx=dx; e.float.dy=dy; } // turn it to match where it will land
 });
 function endDrag(ev){
   if(!drag) return; const d=drag; drag=null; cv.style.cursor='default';
@@ -684,13 +689,18 @@ function startTrayDrag(ev,it,btn){
     if(!tdrag.moved){ tdrag.moved=true; const g=iconCanvas(it.type,it.mat); g.className='ghost'; g.style.width='110px'; g.style.height='56px'; document.body.appendChild(g); tdrag.ghost=g; }
     tdrag.ghost.style.left=e.clientX+'px'; tdrag.ghost.style.top=e.clientY+'px';
     const r=cv.getBoundingClientRect(); // show the space it will snap into
-    preview=(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)?(()=>{const p=toWorld(e); return bestSlot(p.x,p.y,[[1,0],[0,1]]);})():null; };
+    const over=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
+    preview=over?(()=>{const p=toWorld(e); return bestSlot(p.x,p.y,[[1,0],[0,1]]);})():null;
+    // over the bench the part is drawn there, turned the way it will land; over the tray it is the flat icon
+    if(over&&preview){ const p=toWorld(e), [dx,dy]=slotDir(preview);
+      trayFloat={id:-1,type:it.type,mat:it.mat,lifted:true,closed:true,phase:0,I:0,P:0,float:{x:p.x,y:p.y,dx,dy}}; tdrag.ghost.style.display='none'; }
+    else { trayFloat=null; tdrag.ghost.style.display=''; } };
   const up=e=>{ btn.removeEventListener('pointermove',mv); btn.removeEventListener('pointerup',up); btn.removeEventListener('pointercancel',cancel);
-    const d=tdrag; tdrag=null; preview=null; if(!d) return; if(d.ghost) d.ghost.remove();
+    const d=tdrag; tdrag=null; preview=null; trayFloat=null; if(!d) return; if(d.ghost) d.ghost.remove();
     if(!d.moved){ placeFree(it); return; }
     const r=cv.getBoundingClientRect();
     if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){ const p=toWorld(e); addElem(it.type,p.x,p.y,it.mat?{mat:it.mat}:null); } };
-  const cancel=()=>{ btn.removeEventListener('pointermove',mv); btn.removeEventListener('pointerup',up); btn.removeEventListener('pointercancel',cancel); if(tdrag&&tdrag.ghost) tdrag.ghost.remove(); tdrag=null; preview=null; };
+  const cancel=()=>{ btn.removeEventListener('pointermove',mv); btn.removeEventListener('pointerup',up); btn.removeEventListener('pointercancel',cancel); if(tdrag&&tdrag.ghost) tdrag.ghost.remove(); tdrag=null; preview=null; trayFloat=null; };
   btn.addEventListener('pointermove',mv); btn.addEventListener('pointerup',up); btn.addEventListener('pointercancel',cancel);
 }
 
